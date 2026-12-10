@@ -1,0 +1,17 @@
+{
+  "name": "구름 스터디 플래너",
+  "short_name": "구름플래너",
+  "description": "파스텔 블루 블록 기반 자동 스터디 플래너",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef6ff",
+  "theme_color": "#8ec5fc",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

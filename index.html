@@ -1,0 +1,3585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#8ec5fc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="구름플래너" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>구름 스터디 플래너 ☁️ — 파스텔 블루 블록 일정관리</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #eef6ff;
+      --bg-bottom: #f9f6ff;
+      --surface: #ffffff;
+      --surface-soft: #f5faff;
+      --border: #d9e9ff;
+      --border-strong: #bdd8ff;
+
+      --blue-50: #eff7ff;
+      --blue-100: #dceeff;
+      --blue-200: #b8dcff;
+      --blue-300: #8ec5fc;
+      --blue-400: #66aaf7;
+      --blue-500: #4b8fe8;
+      --blue-600: #3574cc;
+
+      --mint: #8ce0c7;
+      --mint-bg: #ebfbf5;
+      --mint-text: #1c7c60;
+
+      --lavender: #b9a6f8;
+      --lavender-bg: #f4f0ff;
+      --lavender-text: #5b43b8;
+
+      --butter: #ffd97d;
+      --butter-bg: #fff9e6;
+      --butter-text: #9c6b00;
+
+      --coral: #ff8fa3;
+      --coral-bg: #fff0f3;
+      --coral-text: #c23956;
+
+      --text-main: #2c3e55;
+      --text-sub: #647b96;
+      --text-muted: #93a7be;
+
+      --shadow-sm: 0 4px 12px rgba(96, 154, 224, 0.08);
+      --shadow-md: 0 10px 28px rgba(96, 154, 224, 0.13);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(155deg, var(--bg-top) 0%, #f3f9ff 48%, var(--bg-bottom) 100%);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Decorative pastel clouds */
+    .bg-deco {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .cloud-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(55px);
+      opacity: 0.45;
+    }
+    .cloud-1 { width: 340px; height: 340px; background: #cbe5ff; top: -90px; left: -60px; }
+    .cloud-2 { width: 300px; height: 300px; background: #e3dcff; top: 120px; right: -80px; }
+    .cloud-3 { width: 280px; height: 280px; background: #d2f6ec; bottom: -80px; left: 32%; }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 22px 56px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #8ec5fc 0%, #b8dcff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 6px 14px rgba(102, 170, 247, 0.28);
+    }
+    .brand-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 23px;
+      color: var(--blue-600);
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue-400), var(--blue-500));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(75, 143, 232, 0.28);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 6px 16px rgba(75, 143, 232, 0.36);
+      transform: translateY(-1px);
+    }
+    .btn-soft {
+      background: var(--blue-50);
+      color: var(--blue-600);
+      border: 1.5px solid var(--border);
+    }
+    .btn-soft:hover {
+      background: var(--blue-100);
+      border-color: var(--blue-200);
+    }
+    .btn-mint {
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      border: 1.5px solid #bfeede;
+    }
+    .btn-mint:hover {
+      background: #d9f6ec;
+    }
+    .btn-coral {
+      background: var(--coral-bg);
+      color: var(--coral-text);
+      border: 1.5px solid #ffd1da;
+    }
+    .btn-coral:hover {
+      background: #ffe1e8;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-sub);
+      padding: 7px 11px;
+    }
+    .btn-ghost:hover {
+      background: var(--blue-50);
+      color: var(--blue-600);
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+    .btn-xs {
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid var(--border);
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav-tab:hover {
+      background: #fff;
+      color: var(--blue-600);
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--blue-400), var(--blue-500));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 5px 14px rgba(75, 143, 232, 0.25);
+    }
+    .tab-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.28);
+      font-weight: 700;
+    }
+    .nav-tab:not(.active) .tab-badge {
+      background: var(--blue-100);
+      color: var(--blue-600);
+    }
+
+    /* Smart Banners */
+    .banners-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      box-shadow: var(--shadow-sm);
+      animation: fadeSlide 0.25s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .banner-info {
+      background: linear-gradient(135deg, #edf7ff, #f3f0ff);
+      border: 1.5px solid var(--blue-200);
+      color: var(--blue-600);
+    }
+    .banner-warn {
+      background: linear-gradient(135deg, #fff2f5, #fff8eb);
+      border: 1.5px solid #ffc9d4;
+      color: var(--coral-text);
+    }
+    .banner-mint {
+      background: linear-gradient(135deg, #ecfcf6, #eef7ff);
+      border: 1.5px solid #bcecd9;
+      color: var(--mint-text);
+    }
+    .banner-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      flex: 1;
+      min-width: 240px;
+    }
+    .banner-emoji {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    /* Layout & Cards */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 19px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Summary Stat Pills */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 780px) {
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-value {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 24px;
+      color: var(--blue-600);
+      line-height: 1.2;
+    }
+    .stat-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Today Block List */
+    .block-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .block-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      transition: all 0.16s ease;
+    }
+    .block-item:hover {
+      border-color: var(--blue-300);
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(102, 170, 247, 0.1);
+    }
+    .block-item.status-in_progress {
+      background: #fffdf4;
+      border-color: #ffe299;
+    }
+    .block-item.status-done {
+      background: #f4fdf9;
+      border-color: #c6f0df;
+      opacity: 0.85;
+    }
+    .block-item.status-done .block-title {
+      text-decoration: line-through;
+      color: var(--text-sub);
+    }
+
+    .status-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      border: 2px solid var(--blue-200);
+      background: #fff;
+      color: var(--blue-500);
+    }
+    .status-btn.in_progress {
+      border-color: var(--butter);
+      background: var(--butter-bg);
+      color: var(--butter-text);
+    }
+    .status-btn.done {
+      border-color: var(--mint);
+      background: var(--mint);
+      color: #fff;
+    }
+
+    .block-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .block-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .pill-kind {
+      background: var(--blue-50);
+      color: var(--blue-600);
+    }
+    .pill-past {
+      background: var(--lavender-bg);
+      color: var(--lavender-text);
+    }
+    .pill-assign {
+      background: #fff1ec;
+      color: #c2553a;
+    }
+    .pill-time {
+      background: #f2f6fb;
+      color: var(--text-sub);
+    }
+    .pill-warn {
+      background: var(--coral-bg);
+      color: var(--coral-text);
+    }
+    .pill-mochikomi {
+      background: #e6f7f5;
+      color: #0f766e;
+      border: 1px solid #b5e6e0;
+    }
+    .checkbox-card {
+      background: var(--blue-50);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .checkbox-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--blue-500);
+      cursor: pointer;
+    }
+
+    .block-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: keep-all;
+    }
+    .block-memo-preview {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px dashed var(--border-strong);
+    }
+    .block-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .state-chips {
+      display: flex;
+      gap: 4px;
+    }
+    .state-chip {
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      background: #f1f6fc;
+      color: var(--text-sub);
+    }
+    .state-chip.active-todo { background: var(--blue-100); color: var(--blue-600); }
+    .state-chip.active-in_progress { background: var(--butter-bg); color: var(--butter-text); border: 1px solid #ffd97d; }
+    .state-chip.active-done { background: var(--mint-bg); color: var(--mint-text); border: 1px solid #8ce0c7; }
+
+    /* Subject Progress Cards */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 13px;
+    }
+    .subject-grid.wide {
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    }
+    .subject-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.16s ease;
+    }
+    .subject-card:hover {
+      box-shadow: var(--shadow-sm);
+    }
+    .subject-accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+    }
+    .subject-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      margin-top: 2px;
+    }
+    .subject-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .subject-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .subject-name {
+      font-weight: 700;
+      font-size: 15.5px;
+    }
+    .dday-badge {
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--blue-50);
+      color: var(--blue-600);
+    }
+    .dday-badge.urgent {
+      background: var(--coral-bg);
+      color: var(--coral-text);
+    }
+    .pill-mochikomi {
+      background: #e6f7f5;
+      color: #0f766e;
+      border: 1px solid #b5e6e0;
+    }
+    .checkbox-card {
+      background: var(--blue-50);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .checkbox-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--blue-500);
+      cursor: pointer;
+    }
+
+    .progress-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .prog-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .prog-label-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .prog-label-line strong {
+      color: var(--text-main);
+    }
+    .prog-track {
+      height: 9px;
+      border-radius: var(--radius-pill);
+      background: #edf4fc;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.35s ease;
+    }
+
+    .subject-tasks-mini {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mini-task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      background: var(--surface-soft);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    .subject-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    /* Calendar View */
+    .cal-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) {
+      .cal-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cal-month-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 21px;
+      min-width: 130px;
+      text-align: center;
+      color: var(--blue-600);
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .cal-weekdays .sun { color: #e26d85; }
+    .cal-weekdays .sat { color: #4b8fe8; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-cell {
+      min-height: 104px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      padding: 7px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+    .cal-cell:hover {
+      border-color: var(--blue-300);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .cal-cell.other-month {
+      opacity: 0.42;
+      background: #f8fbff;
+    }
+    .cal-cell.is-today {
+      border-color: var(--blue-400);
+      background: #f0f7ff;
+    }
+    .cal-cell.selected {
+      border: 2px solid var(--blue-500);
+      box-shadow: 0 0 0 3px rgba(102, 170, 247, 0.22);
+    }
+    .cal-cell.overload {
+      background: #fff5f7;
+      border-color: #ffb8c6;
+    }
+
+    .cal-cell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .cal-date-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-cell.is-today .cal-date-num {
+      background: var(--blue-500);
+      color: #fff;
+    }
+    .cal-cap-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--blue-50);
+      color: var(--blue-600);
+    }
+    .cal-cap-tag.overload {
+      background: var(--coral-bg);
+      color: var(--coral-text);
+    }
+    .pill-mochikomi {
+      background: #e6f7f5;
+      color: #0f766e;
+      border: 1px solid #b5e6e0;
+    }
+    .checkbox-card {
+      background: var(--blue-50);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .checkbox-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--blue-500);
+      cursor: pointer;
+    }
+    .cal-cap-tag.override {
+      border: 1px dashed var(--blue-400);
+    }
+
+    .cal-deadlines {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cal-deadline-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: #ffe8ee;
+      color: #b83252;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cal-deadline-chip.assign {
+      background: #fff2de;
+      color: #a65c00;
+    }
+    .cal-deadline-chip.past {
+      background: var(--lavender-bg);
+      color: var(--lavender-text);
+    }
+
+    .cal-block-dots {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: auto;
+    }
+    .cal-mini-block {
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .cal-mini-block.done {
+      opacity: 0.52;
+      text-decoration: line-through;
+    }
+
+    /* Day Detail Panel */
+    .override-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--blue-50);
+      border: 1.5px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stepper button {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      color: var(--blue-600);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .stepper button:hover {
+      background: var(--blue-100);
+    }
+    .stepper-val {
+      font-weight: 700;
+      min-width: 44px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    /* Settings Grid */
+    .weekday-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 760px) {
+      .weekday-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .weekday-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .weekday-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .weekday-time {
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 62, 85, 0.36);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-md);
+      animation: popIn 0.18s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 20px;
+      color: var(--blue-600);
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+    .form-hint {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #fbfdff;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--blue-400);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(102, 170, 247, 0.18);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+    .color-swatch.selected {
+      border-color: var(--text-main);
+      transform: scale(1.1);
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* Empty state */
+    .empty-box {
+      text-align: center;
+      padding: 34px 18px;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--border-strong);
+    }
+    .empty-emoji {
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 22px;
+      right: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 220;
+    }
+    .toast {
+      background: #2c3e55;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(44, 62, 85, 0.25);
+      animation: fadeSlide 0.2s ease;
+    }
+
+    /* Floating Pomodoro Timer Widget */
+    .pomo-widget {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      width: 316px;
+      background: linear-gradient(160deg, #ffffff 0%, #f1f8ff 100%);
+      border: 2px solid var(--blue-200);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px 18px;
+      box-shadow: 0 14px 36px rgba(75, 143, 232, 0.22);
+      z-index: 160;
+      animation: popIn 0.2s ease;
+    }
+    .pomo-widget.mode-break {
+      background: linear-gradient(160deg, #ffffff 0%, #edfcf7 100%);
+      border-color: #a8e8d4;
+      box-shadow: 0 14px 36px rgba(64, 180, 145, 0.2);
+    }
+    .pomo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .pomo-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 16.5px;
+      color: var(--blue-600);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pomo-widget.mode-break .pomo-title {
+      color: var(--mint-text);
+    }
+    .pomo-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(220, 238, 255, 0.55);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+    }
+    .pomo-mode-btn {
+      padding: 6px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text-sub);
+    }
+    .pomo-mode-btn.active-focus {
+      background: var(--blue-500);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(75, 143, 232, 0.25);
+    }
+    .pomo-mode-btn.active-break {
+      background: #42b894;
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(66, 184, 148, 0.25);
+    }
+    .pomo-block-banner {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pomo-ring-wrap {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pomo-ring-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+    .pomo-ring-bg {
+      fill: none;
+      stroke: #e3f0ff;
+      stroke-width: 9;
+    }
+    .pomo-widget.mode-break .pomo-ring-bg {
+      stroke: #dbf5ec;
+    }
+    .pomo-ring-fg {
+      fill: none;
+      stroke: var(--blue-400);
+      stroke-width: 9;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
+    }
+    .pomo-widget.mode-break .pomo-ring-fg {
+      stroke: #57c7a4;
+    }
+    .pomo-time-center {
+      text-align: center;
+      z-index: 1;
+    }
+    .pomo-digits {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 36px;
+      color: var(--text-main);
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+    }
+    .pomo-phase-label {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    .pomo-sessions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+    .pomo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue-100);
+      border: 1.5px solid var(--blue-300);
+    }
+    .pomo-dot.filled {
+      background: var(--blue-500);
+      border-color: var(--blue-500);
+    }
+    .pomo-controls {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .pomo-mini-pill {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--blue-400), var(--blue-500));
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(75, 143, 232, 0.34);
+      z-index: 160;
+      cursor: pointer;
+    }
+    .pomo-mini-pill.mode-break {
+      background: linear-gradient(135deg, #57c7a4, #3ca886);
+    }
+
+    /* Mobile Responsive Optimization (iPhone / Android) */
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 12px 12px 90px;
+      }
+      .topbar {
+        padding: 14px 14px;
+        border-radius: 20px;
+      }
+      .brand-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+      }
+      .brand-title {
+        font-size: 19px;
+      }
+      .topbar-actions {
+        width: 100%;
+      }
+      .topbar-actions .btn {
+        font-size: 12.5px;
+        padding: 8px 12px;
+      }
+      .nav-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      .nav-tab {
+        padding: 8px 14px;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+      .card {
+        padding: 15px 14px;
+        border-radius: 20px;
+      }
+      .block-item {
+        flex-wrap: wrap;
+        padding: 12px;
+      }
+      .block-controls {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 6px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--border);
+      }
+      .cal-grid, .cal-weekdays {
+        gap: 3px;
+      }
+      .cal-cell {
+        min-height: 70px;
+        padding: 4px 3px;
+        border-radius: 10px;
+      }
+      .cal-cell-top {
+        font-size: 10.5px;
+      }
+      .cal-date-num {
+        width: 18px;
+        height: 18px;
+      }
+      .cal-cap-tag {
+        font-size: 9px;
+        padding: 1px 4px;
+      }
+      .cal-mini-block, .cal-deadline-chip {
+        font-size: 9px;
+        padding: 1px 3px;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .pomo-widget {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+      }
+      .pomo-mini-pill {
+        right: 14px;
+        bottom: 14px;
+      }
+      .toast-container {
+        left: 12px;
+        right: 12px;
+        top: 12px;
+        align-items: center;
+      }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="bg-deco">
+    <div class="cloud-blob cloud-1"></div>
+    <div class="cloud-blob cloud-2"></div>
+    <div class="cloud-blob cloud-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">☁️</div>
+        <div>
+          <div class="brand-title">구름 스터디 플래너</div>
+          <div class="brand-sub" id="todaySubtitle">1블록 = 105분 · 여러 과목을 조금씩, 나만의 속도로</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openSubjectModal()">＋ 과목 추가</button>
+        <button class="btn btn-soft" onclick="openTaskModal()">📝 과제 · 과거문 추가</button>
+        <button class="btn btn-soft" onclick="openPomodoro(null, false)">⏱ 뽀모도로 타이머</button>
+        <button class="btn btn-mint" onclick="rescheduleFrom('today', true)">✨ 일정 자동 재정렬</button>
+        <button class="btn btn-soft btn-sm" id="cloudSyncBtn" onclick="handleCloudButtonClick()" title="PC ↔ 핸드폰 실시간 클라우드 동기화">☁️ 로컬 모드</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadSampleData()" title="예시 과목으로 체험해보기">🎀 예시 채우기</button>
+      </div>
+    </header>
+
+    <!-- Smart Banners (Overdue / Overload / 2nd Round Suggestions) -->
+    <div class="banners-stack" id="bannersArea"></div>
+
+    <!-- Summary Stats -->
+    <section class="stats-row" id="statsRow"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="today" onclick="switchTab('today')">
+        🌤️ 오늘의 공부 <span class="tab-badge" id="todayCountBadge">0</span>
+      </button>
+      <button class="nav-tab" data-tab="calendar" onclick="switchTab('calendar')">
+        📅 마감 · 월간 달력
+      </button>
+      <button class="nav-tab" data-tab="subjects" onclick="switchTab('subjects')">
+        📚 과목 · 진행률 <span class="tab-badge" id="subjectCountBadge">0</span>
+      </button>
+      <button class="nav-tab" data-tab="settings" onclick="switchTab('settings')">
+        ⚙️ 요일별 블록 · 백업
+      </button>
+    </nav>
+
+    <!-- TAB 1: Today + Subject Overview -->
+    <main id="tab-today">
+      <div class="dashboard-grid">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🌤️ 오늘 할 공부 블록</div>
+              <div class="card-sub" id="todayCapInfo"></div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-soft btn-sm" onclick="openTodayOverridePrompt()">오늘 블록 수 조정</button>
+            </div>
+          </div>
+          <div id="todayBlockList"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📊 과목별 회독 · 진행률</div>
+              <div class="card-sub">1회독 · 2회독 · 전체 진행 상황을 한눈에</div>
+            </div>
+            <button class="btn btn-soft btn-sm" onclick="switchTab('subjects')">전체 보기</button>
+          </div>
+          <div class="subject-grid" id="dashboardSubjects"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: Monthly Calendar -->
+    <main id="tab-calendar" class="hidden">
+      <div class="cal-layout">
+        <section class="card">
+          <div class="card-header">
+            <div class="cal-nav">
+              <button class="btn btn-soft btn-sm" onclick="changeMonth(-1)">◀</button>
+              <div class="cal-month-title" id="calMonthTitle"></div>
+              <button class="btn btn-soft btn-sm" onclick="changeMonth(1)">▶</button>
+              <button class="btn btn-ghost btn-sm" onclick="jumpToToday()">오늘</button>
+            </div>
+            <div class="card-sub">날짜를 클릭하면 그날의 블록 수 예외 설정과 상세 목록을 볼 수 있어요</div>
+          </div>
+          <div class="cal-weekdays">
+            <div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="selectedDayTitle">📅 날짜 선택</div>
+              <div class="card-sub" id="selectedDaySub"></div>
+            </div>
+          </div>
+          <div id="selectedDayOverride"></div>
+          <div id="selectedDayDeadlines"></div>
+          <div id="selectedDayBlocks"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 3: Subjects Management -->
+    <main id="tab-subjects" class="hidden">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📚 내 과목 & 과제 · 과거문 관리</div>
+            <div class="card-sub">각 과목의 회차별 복습, 과제/레포트, 과거문을 관리하고 회독을 추가할 수 있어요</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="openSubjectModal()">＋ 새 과목 추가</button>
+            <button class="btn btn-soft btn-sm" onclick="openTaskModal()">📝 과제 · 과거문 추가</button>
+          </div>
+        </div>
+        <div class="subject-grid wide" id="allSubjectsGrid"></div>
+      </section>
+    </main>
+
+    <!-- TAB 4: Settings & Backup -->
+    <main id="tab-settings" class="hidden">
+      <div class="dashboard-grid">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🗓️ 요일별 기본 가능 블록 수</div>
+              <div class="card-sub">요일마다 공부할 수 있는 블록 수를 정하면, 이에 맞춰 자동으로 분산 배치돼요</div>
+            </div>
+          </div>
+          <div class="weekday-grid" id="weekdaySettingsGrid"></div>
+
+          <div style="margin-top:20px; padding-top:16px; border-top:1px dashed var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div>
+              <div style="font-weight:700; font-size:14px;">⏱️ 1블록당 기준 시간 (분)</div>
+              <div class="card-sub">기본값은 수업 시간 기준 105분이에요</div>
+            </div>
+            <div class="stepper">
+              <button onclick="adjustBlockMinutes(-5)">−</button>
+              <div class="stepper-val" id="blockMinutesVal">105분</div>
+              <button onclick="adjustBlockMinutes(5)">＋</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">☁️ 실시간 클라우드 동기화 (PC ↔ 핸드폰)</div>
+              <div class="card-sub" id="cloudSyncDetail">Google 계정으로 로그인하면 맥북과 핸드폰이 실시간으로 동기화돼요</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px; padding-bottom:18px; border-bottom:1px dashed var(--border);">
+            <button class="btn btn-primary" id="cloudLoginBtn" onclick="window.cloudSignIn && window.cloudSignIn()">☁️ Google 로그인으로 동기화 시작</button>
+            <button class="btn btn-soft hidden" id="cloudLogoutBtn" onclick="window.cloudSignOut && window.cloudSignOut()">로그아웃</button>
+          </div>
+
+          <div class="card-header">
+            <div>
+              <div class="card-title">💾 데이터 백업 · 복원</div>
+              <div class="card-sub">데이터는 브라우저에 자동 저장되며, JSON 파일로 안전하게 백업할 수 있어요</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button class="btn btn-soft" onclick="exportData()">⬇️ JSON 파일로 백업 내보내기</button>
+            <button class="btn btn-soft" onclick="document.getElementById('importFileInput').click()">⬆️ JSON 백업 파일 불러오기</button>
+            <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importData(event)" />
+            <button class="btn btn-mint" onclick="loadSampleData()">🎀 예시 데이터로 체험해보기</button>
+            <button class="btn btn-coral" onclick="resetAllData()">🗑️ 모든 데이터 초기화</button>
+          </div>
+
+          <div style="margin-top:20px; padding:14px; border-radius:14px; background:var(--blue-50); font-size:12.5px; color:var(--text-sub);">
+            <strong style="color:var(--blue-600);">💡 자동 스케줄러 동작 팁</strong><br />
+            • 모든 공부와 과제는 <strong>시험일/마감일 전날</strong>까지 마무리되도록 배치돼요.<br />
+            • 하루에 한 과목만 몰리지 않도록 <strong>여러 과목을 번갈아</strong> 배치해요.<br />
+            • 기간이 부족하면 <strong>균등하게</strong> 나누고, 남는 오버플로우는 <strong>오늘과 가까운 날짜</strong>부터 채워 시험 직전 부담을 줄여요.<br />
+            • 여유가 있으면 <strong>2회독 추가</strong>를, 1회독이 남았는데 과부하가 많으면 <strong>2회독 삭제</strong>를 제안해요.
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: Add / Edit Subject -->
+  <div class="modal-backdrop" id="subjectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="subjectModalTitle">📘 새 과목 추가</div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('subjectModal')">✕</button>
+      </div>
+      <form id="subjectForm" onsubmit="saveSubject(event)">
+        <input type="hidden" id="subjId" />
+        <div class="form-group">
+          <label class="form-label">과목명 *</label>
+          <input type="text" class="form-input" id="subjName" placeholder="예: 미시경제학, 일본근대사, 통계학" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">총 수업 회차 (복습 블록 수)</label>
+            <input type="number" class="form-input" id="subjLectures" min="0" max="60" value="13" required />
+            <div class="form-hint">1회차 = 1블록(105분) 자동 생성</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">시험일 *</label>
+            <input type="date" class="form-input" id="subjExamDate" required />
+            <div class="form-hint">공부는 시험 전날까지 마무리돼요</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">공부 시작일 *</label>
+          <input type="date" class="form-input" id="subjStartDate" required />
+        </div>
+        <div class="form-group">
+          <div class="checkbox-card">
+            <label class="checkbox-label">
+              <input type="checkbox" id="subjMochikomi" onchange="toggleMochikomiInput()" />
+              📎 持ち込み(지참 자료) 가능 시험
+            </label>
+            <div class="form-hint" style="margin-left:26px;">체크하면 해당 과목의 모든 공부가 끝난 <strong>맨 마지막</strong>에 자료 제작 블록이 배치돼요!</div>
+            <div id="subjMochikomiWrap" class="hidden" style="margin-top:10px; margin-left:26px;">
+              <label class="form-label" style="font-size:12.5px;">자료 제작 필요 블록 수 (1블록=105분)</label>
+              <input type="number" class="form-input" id="subjMochikomiBlocks" min="1" max="10" value="1" style="max-width:140px;" />
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">파스텔 색상</label>
+          <div class="color-palette" id="colorPalette"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('subjectModal')">취소</button>
+          <button type="submit" class="btn btn-primary">저장하고 자동 배치</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Task (Assignment / Past Paper / Exam Prep) -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">📝 과제 · 과거문 · 시험 항목 추가</div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('taskModal')">✕</button>
+      </div>
+      <form id="taskForm" onsubmit="saveTask(event)">
+        <div class="form-group">
+          <label class="form-label">과목 선택 *</label>
+          <select class="form-select" id="taskSubjectId" required onchange="onTaskSubjectChange()"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">항목 종류 *</label>
+            <select class="form-select" id="taskType" onchange="onTaskTypeChange()">
+              <option value="assignment">📄 과제 / 레포트</option>
+              <option value="past_paper">📚 과거문 풀기</option>
+              <option value="exam_prep">✨ 추가 시험 / 정리</option>
+              <option value="mochikomi">📎 持ち込み 자료 제작 (공부 맨 마지막)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">필요 블록 수 (1블록=105분) *</label>
+            <input type="number" class="form-input" id="taskBlocks" min="1" max="20" value="3" required />
+            <div class="form-hint" id="taskBlocksHint">3블록 → (1/3), (2/3), (3/3) 분할 배치</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">항목 이름 *</label>
+          <input type="text" class="form-input" id="taskTitle" placeholder="예: 기말 레포트, 2024년 과거문" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">시작일 *</label>
+            <input type="date" class="form-input" id="taskStartDate" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">마감일 *</label>
+            <input type="date" class="form-input" id="taskDueDate" required />
+            <div class="form-hint">마감일 전날까지 완료되도록 배치돼요</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('taskModal')">취소</button>
+          <button type="submit" class="btn btn-primary">추가하고 자동 배치</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Block Memo -->
+  <div class="modal-backdrop" id="memoModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="memoModalTitle">✏️ 블록 메모</div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('memoModal')">✕</button>
+      </div>
+      <form onsubmit="saveMemo(event)">
+        <input type="hidden" id="memoBlockId" />
+        <div class="form-group">
+          <label class="form-label">메모 내용</label>
+          <textarea class="form-textarea" id="memoText" rows="4" placeholder="예: 45~60p 정리, 교수님이 강조한 그래프 다시 보기"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('memoModal')">닫기</button>
+          <button type="submit" class="btn btn-primary">메모 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Pomodoro Timer (25m Focus / 5m Break) -->
+  <div class="pomo-widget hidden" id="pomoWidget">
+    <div class="pomo-header">
+      <div class="pomo-title" id="pomoHeaderTitle">☁️ 뽀모도로 타이머</div>
+      <div style="display:flex; gap:4px;">
+        <button class="btn btn-ghost btn-xs" onclick="minimizePomodoro()" title="작게 접기">—</button>
+        <button class="btn btn-ghost btn-xs" onclick="closePomodoro()" title="닫기">✕</button>
+      </div>
+    </div>
+    <div class="pomo-mode-tabs">
+      <button class="pomo-mode-btn active-focus" id="pomoTabFocus" onclick="switchPomodoroMode('focus')">☁️ 집중 25분</button>
+      <button class="pomo-mode-btn" id="pomoTabBreak" onclick="switchPomodoroMode('break')">🍵 휴식 5분</button>
+    </div>
+    <div class="pomo-block-banner" id="pomoBlockLabel">자유 집중 모드</div>
+    <div class="pomo-ring-wrap">
+      <svg class="pomo-ring-svg" width="152" height="152" viewBox="0 0 152 152">
+        <circle class="pomo-ring-bg" cx="76" cy="76" r="66"></circle>
+        <circle class="pomo-ring-fg" id="pomoRingFg" cx="76" cy="76" r="66"
+          stroke-dasharray="414.69" stroke-dashoffset="0"></circle>
+      </svg>
+      <div class="pomo-time-center">
+        <div class="pomo-digits" id="pomoDigits">25:00</div>
+        <div class="pomo-phase-label" id="pomoPhaseLabel">시작할 준비 완료 ✨</div>
+      </div>
+    </div>
+    <div class="pomo-sessions" id="pomoSessions"></div>
+    <div class="pomo-controls">
+      <button class="btn btn-primary btn-sm" id="pomoToggleBtn" onclick="togglePomodoro()">▶ 시작</button>
+      <button class="btn btn-soft btn-sm" onclick="resetPomodoro()">↺ 리셋</button>
+      <button class="btn btn-soft btn-sm" onclick="skipPomodoroPhase()" title="다음 단계로 넘어가기">⏭ 전환</button>
+    </div>
+    <button class="btn btn-mint btn-sm hidden" id="pomoCompleteBlockBtn" style="width:100%; justify-content:center;" onclick="completeActivePomodoroBlock()">
+      🎉 이 블록 완료 처리하기
+    </button>
+  </div>
+
+  <div class="pomo-mini-pill hidden" id="pomoMini" onclick="expandPomodoro()">
+    <span id="pomoMiniIcon">⏱</span>
+    <span id="pomoMiniTime">25:00</span>
+    <span id="pomoMiniTitle" style="font-weight:500; opacity:0.92; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const STORAGE_KEY = 'pastel_study_planner_v1';
+    const PASTEL_COLORS = [
+      { hex: '#7bb8f7', bg: '#ebf5ff', text: '#2b6cb0' }, // Sky Blue
+      { hex: '#88d8c0', bg: '#ebfbf5', text: '#1d7a5f' }, // Mint
+      { hex: '#b6a0f7', bg: '#f3efff', text: '#5a42b3' }, // Lavender
+      { hex: '#ffab9d', bg: '#fff1ee', text: '#b84b39' }, // Peach
+      { hex: '#f8c86c', bg: '#fff8e6', text: '#946200' }, // Butter
+      { hex: '#f59ec4', bg: '#fff0f7', text: '#b53b73' }, // Pink
+      { hex: '#8ecae6', bg: '#edf8fd', text: '#236b8e' }, // Baby Blue
+      { hex: '#a5d68a', bg: '#f2fae9', text: '#3e7323' }  // Sage
+    ];
+    const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+    // --- Date Utilities (Local timezone safe) ---
+    function toDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function parseDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function addDays(str, n) {
+      const d = parseDate(str);
+      d.setDate(d.getDate() + n);
+      return toDateStr(d);
+    }
+    function diffDays(aStr, bStr) {
+      return Math.round((parseDate(bStr) - parseDate(aStr)) / 86400000);
+    }
+    function todayStr() {
+      return toDateStr(new Date());
+    }
+    function formatKoDate(str) {
+      const d = parseDate(str);
+      return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS_KO[d.getDay()]})`;
+    }
+    function formatMinutes(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h === 0) return `${m}분`;
+      if (m === 0) return `${h}시간`;
+      return `${h}시간 ${m}분`;
+    }
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+    function getColorStyle(hex) {
+      return PASTEL_COLORS.find(c => c.hex === hex) || PASTEL_COLORS[0];
+    }
+
+    // --- State ---
+    let state = loadState();
+    let activeTab = 'today';
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth(); // 0..11
+    let selectedCalDate = todayStr();
+    let selectedColor = PASTEL_COLORS[0].hex;
+    let dismissedBanners = new Set();
+
+    function defaultState() {
+      return {
+        settings: {
+          blockMinutes: 105,
+          weeklyCapacity: { 0: 3, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 3 },
+          dateOverrides: {}
+        },
+        subjects: [],
+        tasks: [],
+        blocks: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(defaultState(), parsed);
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState(skipCloud = false) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!skipCloud && typeof window.cloudSyncSave === 'function') {
+        window.cloudSyncSave(state);
+      }
+    }
+
+    function handleCloudButtonClick() {
+      if (window.cloudIsReady && !window.cloudUser) {
+        window.cloudSignIn();
+      } else {
+        switchTab('settings');
+      }
+    }
+
+    function getDayCapacity(dateStr) {
+      if (Object.prototype.hasOwnProperty.call(state.settings.dateOverrides, dateStr)) {
+        return state.settings.dateOverrides[dateStr];
+      }
+      const wd = parseDate(dateStr).getDay();
+      return state.settings.weeklyCapacity[wd] ?? 2;
+    }
+
+    // --- Block Generation Helpers ---
+    function syncLectureBlocksForSubject(subj) {
+      const studyDue = subj.examDate;
+      // Ensure blocks exist for rounds 1..subj.maxRound and lectures 1..subj.totalLectures
+      for (let r = 1; r <= (subj.maxRound || 1); r++) {
+        for (let i = 1; i <= subj.totalLectures; i++) {
+          const exists = state.blocks.find(
+            b => b.subjectId === subj.id && b.kind === 'lecture' && b.round === r && b.lectureIndex === i
+          );
+          if (!exists) {
+            state.blocks.push({
+              id: uid(),
+              subjectId: subj.id,
+              kind: 'lecture',
+              taskId: null,
+              round: r,
+              lectureIndex: i,
+              partIndex: null,
+              partTotal: null,
+              title: `${r}회독 · ${i}회차 수업 복습`,
+              startDate: subj.startDate,
+              dueDate: studyDue,
+              scheduledDate: null,
+              status: 'todo',
+              completedDate: null,
+              memo: ''
+            });
+          } else {
+            exists.startDate = subj.startDate;
+            exists.dueDate = studyDue;
+            exists.title = `${r}회독 · ${i}회차 수업 복습`;
+          }
+        }
+      }
+      // Remove blocks beyond totalLectures or maxRound (if not done)
+      state.blocks = state.blocks.filter(b => {
+        if (b.subjectId !== subj.id || b.kind !== 'lecture') return true;
+        if (b.lectureIndex > subj.totalLectures || b.round > (subj.maxRound || 1)) {
+          return b.status === 'done';
+        }
+        return true;
+      });
+    }
+
+    function syncMochikomiBlocksForSubject(subj) {
+      const enabled = !!subj.mochikomi;
+      const total = enabled ? Math.max(1, parseInt(subj.mochikomiBlocks, 10) || 1) : 0;
+      const studyDue = subj.examDate;
+
+      for (let p = 1; p <= total; p++) {
+        const suffix = total > 1 ? ` (${p}/${total})` : '';
+        const exists = state.blocks.find(
+          b => b.subjectId === subj.id && b.kind === 'mochikomi' && !b.taskId && b.partIndex === p
+        );
+        if (!exists) {
+          state.blocks.push({
+            id: uid(),
+            subjectId: subj.id,
+            kind: 'mochikomi',
+            taskId: null,
+            round: null,
+            lectureIndex: null,
+            partIndex: p,
+            partTotal: total,
+            title: `持ち込み 자료 제작${suffix}`,
+            startDate: subj.startDate,
+            dueDate: studyDue,
+            scheduledDate: null,
+            status: 'todo',
+            completedDate: null,
+            memo: ''
+          });
+        } else {
+          exists.partTotal = total;
+          exists.title = `持ち込み 자료 제작${suffix}`;
+          exists.startDate = subj.startDate;
+          exists.dueDate = studyDue;
+        }
+      }
+
+      // Remove unfinished subject-level mochikomi blocks if disabled or count reduced
+      state.blocks = state.blocks.filter(b => {
+        if (b.subjectId !== subj.id || b.kind !== 'mochikomi' || b.taskId) return true;
+        if (!enabled || (b.partIndex || 1) > total) {
+          return b.status === 'done';
+        }
+        return true;
+      });
+    }
+
+    function createBlocksForTask(task) {
+      const total = task.blockCount;
+      for (let p = 1; p <= total; p++) {
+        const suffix = total > 1 ? ` (${p}/${total})` : '';
+        state.blocks.push({
+          id: uid(),
+          subjectId: task.subjectId,
+          kind: task.type,
+          taskId: task.id,
+          round: null,
+          lectureIndex: null,
+          partIndex: p,
+          partTotal: total,
+          title: `${task.title}${suffix}`,
+          startDate: task.startDate,
+          dueDate: task.dueDate,
+          scheduledDate: null,
+          status: 'todo',
+          completedDate: null,
+          memo: ''
+        });
+      }
+    }
+
+    // All study & tasks finish by the day BEFORE exam/deadline (or anchorDate if deadline is today/past)
+    function getStudyDeadline(dueDate, anchorDate = todayStr()) {
+      const prev = addDays(dueDate, -1);
+      return prev < anchorDate ? anchorDate : prev;
+    }
+
+    // --- Auto-Scheduler Engine ---
+    // Distributes unfinished blocks across [anchorDate .. dueDate - 1]
+    // 1) Preserves prerequisite order (lecture 1->N->round2, task part 1->K, mochikomi strictly last)
+    // 2) Interleaves different subjects each day (여러 과목을 조금씩)
+    // 3) Respects weekly capacity + date overrides; spreads overload evenly, front-loading remainders to earliest dates
+    function runAutoSchedule(anchorDate = todayStr(), onlyRescheduleFromAnchor = false) {
+      const unfinished = state.blocks.filter(b => {
+        if (b.status === 'done') return false;
+        if (onlyRescheduleFromAnchor && b.scheduledDate && b.scheduledDate < anchorDate) {
+          return true; // overdue blocks get pulled forward
+        }
+        return true;
+      });
+
+      if (unfinished.length === 0) {
+        saveState();
+        return;
+      }
+
+      // Count already-done blocks per date (they occupy that day's capacity)
+      const doneByDate = {};
+      state.blocks.forEach(b => {
+        if (b.status === 'done') {
+          const d = b.completedDate || b.scheduledDate || anchorDate;
+          doneByDate[d] = (doneByDate[d] || 0) + 1;
+        }
+      });
+
+      // Build ordered prerequisite chains
+      const chainMap = new Map();
+      unfinished.forEach(b => {
+        let key;
+        if (b.kind === 'lecture') {
+          key = `lec_${b.subjectId}`;
+        } else if (b.kind === 'mochikomi' && !b.taskId) {
+          key = `mochi_${b.subjectId}`;
+        } else if (b.taskId) {
+          key = `task_${b.taskId}`;
+        } else {
+          key = `single_${b.id}`;
+        }
+        if (!chainMap.has(key)) chainMap.set(key, []);
+        chainMap.get(key).push(b);
+      });
+
+      // Sort inside each chain
+      for (const [, list] of chainMap) {
+        list.sort((a, b) => {
+          if (a.kind === 'lecture' && b.kind === 'lecture') {
+            if (a.round !== b.round) return a.round - b.round;
+            return a.lectureIndex - b.lectureIndex;
+          }
+          return (a.partIndex || 0) - (b.partIndex || 0);
+        });
+      }
+
+      // Determine horizon [anchorDate .. maxDate] (all tasks finish by dueDate - 1)
+      let maxDue = anchorDate;
+      unfinished.forEach(b => {
+        const effDue = getStudyDeadline(b.dueDate, anchorDate);
+        if (effDue > maxDue) maxDue = effDue;
+      });
+
+      const totalDays = diffDays(anchorDate, maxDue) + 1;
+      const dates = [];
+      const baseCap = {};
+      const effCap = {};
+
+      for (let i = 0; i < totalDays; i++) {
+        const d = addDays(anchorDate, i);
+        dates.push(d);
+        const cap = Math.max(0, getDayCapacity(d) - (doneByDate[d] || 0));
+        baseCap[d] = cap;
+        effCap[d] = cap;
+      }
+
+      // Proactive overload smoothing:
+      // Spread deficit evenly across [anchorDate..dl]; when there's a remainder, front-load to dates closest to today!
+      const uniqueDeadlines = [...new Set(unfinished.map(b => getStudyDeadline(b.dueDate, anchorDate)))].sort();
+      uniqueDeadlines.forEach(dl => {
+        const demand = unfinished.filter(b => getStudyDeadline(b.dueDate, anchorDate) <= dl).length;
+        const windowDates = dates.filter(d => d <= dl);
+        let supply = windowDates.reduce((acc, d) => acc + effCap[d], 0);
+        let deficit = demand - supply;
+        if (deficit > 0) {
+          // Prefer days that have >0 base capacity first, then any day
+          const activeDays = windowDates.filter(d => getDayCapacity(d) > 0);
+          const pool = activeDays.length > 0 ? activeDays : windowDates;
+          // Distribute +1 evenly first (smallest overflow), tie-breaking by EARLIEST date (closest to today)
+          while (deficit > 0) {
+            pool.sort((a, b) => {
+              const overA = effCap[a] - baseCap[a];
+              const overB = effCap[b] - baseCap[b];
+              if (overA !== overB) return overA - overB;
+              return a.localeCompare(b);
+            });
+            effCap[pool[0]] += 1;
+            deficit--;
+          }
+        }
+      });
+
+      // Clear previous scheduledDate on unfinished blocks
+      unfinished.forEach(b => { b.scheduledDate = null; });
+
+      // Day-by-day interleaving allocation
+      const chains = [...chainMap.values()];
+      const assignedOnDate = {};
+
+      // Helper: mochikomi blocks must wait until ALL non-mochikomi blocks of that subject are scheduled
+      function hasUnscheduledNonMochikomi(subjectId) {
+        for (const chain of chains) {
+          if (chain.length > 0 && chain[0].subjectId === subjectId && chain[0].kind !== 'mochikomi') {
+            return true;
+          }
+        }
+        return false;
+      }
+      function pendingMochikomiCount(subjectId) {
+        let count = 0;
+        for (const chain of chains) {
+          if (chain.length > 0 && chain[0].subjectId === subjectId && chain[0].kind === 'mochikomi') {
+            count += chain.length;
+          }
+        }
+        return count;
+      }
+
+      for (const d of dates) {
+        assignedOnDate[d] = [];
+        const subjectCountToday = {};
+        let slotsLeft = effCap[d];
+
+        // Normal + smoothed-overload fill for day d
+        while (slotsLeft > 0) {
+          const candidates = [];
+          for (const chain of chains) {
+            if (chain.length === 0) continue;
+            const head = chain[0];
+            // Strictly lock mochikomi until every other study block of this subject is scheduled!
+            if (head.kind === 'mochikomi' && hasUnscheduledNonMochikomi(head.subjectId)) {
+              continue;
+            }
+            const effStart = head.startDate < anchorDate ? anchorDate : head.startDate;
+            if (effStart <= d) {
+              candidates.push({ chain, head });
+            }
+          }
+          if (candidates.length === 0) break;
+
+          // Score candidates:
+          // 1) Blocks due TODAY (or past due) always go first
+          // 2) Prefer subjects not yet scheduled today (interleaving!)
+          // 3) Higher urgency (remaining blocks + reserved mochikomi tail / days left until dueDate)
+          // 4) Non-mochikomi before mochikomi, earlier dueDate, then round 1 before round 2
+          candidates.sort((a, b) => {
+            const dueA = getStudyDeadline(a.head.dueDate, anchorDate);
+            const dueB = getStudyDeadline(b.head.dueDate, anchorDate);
+            const mustTodayA = dueA <= d ? 1 : 0;
+            const mustTodayB = dueB <= d ? 1 : 0;
+            if (mustTodayA !== mustTodayB) return mustTodayB - mustTodayA;
+
+            const cntA = subjectCountToday[a.head.subjectId] || 0;
+            const cntB = subjectCountToday[b.head.subjectId] || 0;
+            if (cntA !== cntB) return cntA - cntB;
+
+            const daysLeftA = Math.max(1, diffDays(d, dueA) + 1);
+            const daysLeftB = Math.max(1, diffDays(d, dueB) + 1);
+            const tailA = a.head.kind !== 'mochikomi' ? pendingMochikomiCount(a.head.subjectId) : 0;
+            const tailB = b.head.kind !== 'mochikomi' ? pendingMochikomiCount(b.head.subjectId) : 0;
+            const urgA = (a.chain.length + tailA) / daysLeftA;
+            const urgB = (b.chain.length + tailB) / daysLeftB;
+            if (Math.abs(urgA - urgB) > 0.05) return urgB - urgA;
+
+            const mochiA = a.head.kind === 'mochikomi' ? 1 : 0;
+            const mochiB = b.head.kind === 'mochikomi' ? 1 : 0;
+            if (mochiA !== mochiB) return mochiA - mochiB;
+
+            if (dueA !== dueB) return dueA.localeCompare(dueB);
+            if ((a.head.round || 0) !== (b.head.round || 0)) return (a.head.round || 0) - (b.head.round || 0);
+            return (a.head.lectureIndex || 0) - (b.head.lectureIndex || 0);
+          });
+
+          const chosen = candidates[0];
+          const block = chosen.chain.shift();
+          block.scheduledDate = d;
+          assignedOnDate[d].push(block);
+          subjectCountToday[block.subjectId] = (subjectCountToday[block.subjectId] || 0) + 1;
+          slotsLeft--;
+        }
+
+        // Safety net: force any remaining blocks whose study deadline (dueDate - 1) <= d onto day d
+        // Process non-mochikomi first, then mochikomi last!
+        for (const isMochiPass of [false, true]) {
+          for (const chain of chains) {
+            while (chain.length > 0 && (getStudyDeadline(chain[0].dueDate, anchorDate) <= d) && ((chain[0].kind === 'mochikomi') === isMochiPass)) {
+              const block = chain.shift();
+              block.scheduledDate = d;
+              assignedOnDate[d].push(block);
+            }
+          }
+        }
+      }
+
+      // Any leftover blocks go on their study deadline
+      for (const chain of chains) {
+        while (chain.length > 0) {
+          const block = chain.shift();
+          block.scheduledDate = getStudyDeadline(block.dueDate, anchorDate);
+        }
+      }
+
+      saveState();
+    }
+
+    function rescheduleFrom(mode = 'today', showMessage = false) {
+      const anchor = mode === 'tomorrow' ? addDays(todayStr(), 1) : todayStr();
+      runAutoSchedule(anchor, true);
+      dismissedBanners.clear();
+      renderAll();
+      if (showMessage) {
+        showToast(mode === 'tomorrow' ? '✨ 내일부터 마감일까지 다시 정리했어요!' : '✨ 오늘부터 마감일까지 일정을 자동 재정렬했어요!');
+      }
+    }
+
+    // --- Analytics & Smart 2nd Round Suggestions ---
+    function getBlocksByDateMap() {
+      const map = {};
+      state.blocks.forEach(b => {
+        const d = b.status === 'done' ? (b.completedDate || b.scheduledDate) : b.scheduledDate;
+        if (!d) return;
+        if (!map[d]) map[d] = [];
+        map[d].push(b);
+      });
+      return map;
+    }
+
+    function getOverloadInfo() {
+      const today = todayStr();
+      const byDate = getBlocksByDateMap();
+      let overloadDays = 0;
+      let overloadExcessBlocks = 0;
+      const overloadDates = {};
+
+      for (const [d, list] of Object.entries(byDate)) {
+        if (d < today) continue;
+        const cap = getDayCapacity(d);
+        if (list.length > cap) {
+          overloadDays++;
+          overloadExcessBlocks += (list.length - cap);
+          overloadDates[d] = { assigned: list.length, cap };
+        }
+      }
+      return { overloadDays, overloadExcessBlocks, overloadDates };
+    }
+
+    function computeSubjectStats(subj) {
+      const all = state.blocks.filter(b => b.subjectId === subj.id);
+      const doneAll = all.filter(b => b.status === 'done').length;
+      const totalPct = all.length ? Math.round((doneAll / all.length) * 100) : 0;
+
+      const rounds = [];
+      const maxR = Math.max(subj.maxRound || 1, ...all.filter(b => b.kind === 'lecture').map(b => b.round || 1));
+      if (subj.totalLectures > 0) {
+        for (let r = 1; r <= maxR; r++) {
+          const rBlocks = all.filter(b => b.kind === 'lecture' && b.round === r);
+          if (rBlocks.length === 0) continue;
+          const rDone = rBlocks.filter(b => b.status === 'done').length;
+          rounds.push({
+            round: r,
+            done: rDone,
+            total: rBlocks.length,
+            pct: Math.round((rDone / rBlocks.length) * 100)
+          });
+        }
+      }
+
+      const dday = subj.examDate ? diffDays(todayStr(), subj.examDate) : null;
+      return { allCount: all.length, doneAll, totalPct, rounds, dday };
+    }
+
+    function getSmartSuggestions() {
+      const today = todayStr();
+      const byDate = getBlocksByDateMap();
+      const overload = getOverloadInfo();
+      const suggestions = [];
+
+      // 1) Overdue unfinished blocks
+      const overdueBlocks = state.blocks.filter(b => b.status !== 'done' && b.scheduledDate && b.scheduledDate < today);
+      if (overdueBlocks.length > 0) {
+        suggestions.push({
+          id: 'overdue',
+          type: 'warn',
+          emoji: '⏰',
+          text: `지난 날짜에 완료하지 못한 블록이 <strong>${overdueBlocks.length}개</strong> 있어요! 남은 기간에 맞춰 자동으로 다시 배치할까요?`,
+          actions: [
+            { label: '오늘부터 재정렬', cls: 'btn-primary btn-sm', fn: () => rescheduleFrom('today', true) },
+            { label: '내일부터 재정렬', cls: 'btn-soft btn-sm', fn: () => rescheduleFrom('tomorrow', true) }
+          ]
+        });
+      }
+
+      // 2) Per-subject 2nd-round ADD or REMOVE suggestions (calculated up to examDate - 1)
+      for (const subj of state.subjects) {
+        if (subj.totalLectures <= 0 || !subj.examDate || subj.examDate <= today) continue;
+        const studyCutoff = getStudyDeadline(subj.examDate, today);
+        const stats = computeSubjectStats(subj);
+        const r1 = stats.rounds.find(r => r.round === 1);
+        const r1Remaining = r1 ? (r1.total - r1.done) : 0;
+
+        // Check overload before this subject's exam (up to examDate - 1)
+        let overloadBeforeExam = 0;
+        for (const [d, info] of Object.entries(overload.overloadDates)) {
+          if (d <= studyCutoff) overloadBeforeExam += (info.assigned - info.cap);
+        }
+
+        // Case A: Remove 2nd (or highest) round if 1st round is incomplete AND overload exists
+        if ((subj.maxRound || 1) >= 2 && r1Remaining > 0 && overloadBeforeExam >= 2) {
+          const higherRound = subj.maxRound;
+          const removableCount = state.blocks.filter(
+            b => b.subjectId === subj.id && b.kind === 'lecture' && b.round === higherRound && b.status !== 'done'
+          ).length;
+          if (removableCount > 0 && !dismissedBanners.has(`rm_${subj.id}_${higherRound}`)) {
+            suggestions.push({
+              id: `rm_${subj.id}_${higherRound}`,
+              type: 'warn',
+              emoji: '🫧',
+              text: `<strong>${escapeHtml(subj.name)}</strong>의 1회독이 아직 ${r1Remaining}블록 남았고, 시험 전까지 과부하 블록이 <strong>${overloadBeforeExam}개</strong> 생겼어요. ${higherRound}회독 블록(${removableCount}개)을 삭제해서 여유를 확보할까요?`,
+              actions: [
+                {
+                  label: `${higherRound}회독 삭제하기`,
+                  cls: 'btn-coral btn-sm',
+                  fn: () => removeRoundFromSubject(subj.id, higherRound)
+                },
+                {
+                  label: '유지하기',
+                  cls: 'btn-ghost btn-sm',
+                  fn: () => { dismissedBanners.add(`rm_${subj.id}_${higherRound}`); renderBanners(); }
+                }
+              ]
+            });
+          }
+        }
+
+        // Case B: Suggest adding 2nd round if maxRound === 1 AND plenty of free slots exist before examDate - 1
+        if ((subj.maxRound || 1) === 1 && overloadBeforeExam === 0 && !dismissedBanners.has(`add2_${subj.id}`)) {
+          let freeSlots = 0;
+          const days = diffDays(today, studyCutoff);
+          for (let i = 0; i <= days; i++) {
+            const d = addDays(today, i);
+            const cap = getDayCapacity(d);
+            const used = (byDate[d] || []).length;
+            if (cap > used) freeSlots += (cap - used);
+          }
+          if (freeSlots >= subj.totalLectures) {
+            suggestions.push({
+              id: `add2_${subj.id}`,
+              type: 'mint',
+              emoji: '✨',
+              text: `<strong>${escapeHtml(subj.name)}</strong>은 시험일(${formatKoDate(subj.examDate)})까지 여유 블록이 <strong>${freeSlots}개</strong> 있어요! 2회독(${subj.totalLectures}블록)을 추가해볼까요?`,
+              actions: [
+                {
+                  label: '2회독 추가하기',
+                  cls: 'btn-mint btn-sm',
+                  fn: () => addRoundToSubject(subj.id)
+                },
+                {
+                  label: '괜찮아요',
+                  cls: 'btn-ghost btn-sm',
+                  fn: () => { dismissedBanners.add(`add2_${subj.id}`); renderBanners(); }
+                }
+              ]
+            });
+          }
+        }
+      }
+
+      // 3) General overload alert if any overload remains
+      if (overload.overloadDays > 0) {
+        suggestions.push({
+          id: 'overload_info',
+          type: 'info',
+          emoji: '⚠️',
+          text: `마감일까지 기간이 빠듯해서 <strong>${overload.overloadDays}일</strong>에 지정 블록보다 총 <strong>${overload.overloadExcessBlocks}블록</strong> 초과 배치되었어요. 달력에서 붉은 표시된 날짜를 확인하거나 요일별 가능 블록을 늘려보세요!`,
+          actions: [
+            { label: '달력에서 확인', cls: 'btn-soft btn-sm', fn: () => switchTab('calendar') }
+          ]
+        });
+      }
+
+      return suggestions;
+    }
+
+    function addRoundToSubject(subjectId) {
+      const subj = state.subjects.find(s => s.id === subjectId);
+      if (!subj || subj.totalLectures <= 0) return;
+      subj.maxRound = (subj.maxRound || 1) + 1;
+      syncLectureBlocksForSubject(subj);
+      runAutoSchedule(todayStr());
+      renderAll();
+      showToast(`✨ ${subj.name} ${subj.maxRound}회독 블록 ${subj.totalLectures}개를 추가했어요!`);
+    }
+
+    function removeRoundFromSubject(subjectId, roundNum) {
+      const subj = state.subjects.find(s => s.id === subjectId);
+      if (!subj || roundNum < 2) return;
+      state.blocks = state.blocks.filter(b => {
+        if (b.subjectId === subjectId && b.kind === 'lecture' && b.round === roundNum) {
+          return b.status === 'done'; // keep already completed history
+        }
+        return true;
+      });
+      subj.maxRound = Math.max(1, roundNum - 1);
+      runAutoSchedule(todayStr());
+      renderAll();
+      showToast(`🫧 ${subj.name} ${roundNum}회독 미완료 블록을 삭제하고 일정을 정리했어요!`);
+    }
+
+    // --- Block Status & Memo ---
+    function setBlockStatus(blockId, newStatus) {
+      const b = state.blocks.find(x => x.id === blockId);
+      if (!b) return;
+      b.status = newStatus;
+      if (newStatus === 'done') {
+        b.completedDate = b.scheduledDate || todayStr();
+        if (pomo.blockId === blockId) {
+          pausePomodoro();
+          updatePomodoroUI();
+        }
+        showToast('🎉 블록 완료! 정말 잘했어요!');
+      } else {
+        b.completedDate = null;
+        if (newStatus === 'in_progress') {
+          showToast('🔥 파이팅! 25분 집중 타이머를 시작했어요');
+          openPomodoro(blockId, true);
+        }
+      }
+      saveState();
+      renderAll();
+    }
+
+    function cycleBlockStatus(blockId) {
+      const b = state.blocks.find(x => x.id === blockId);
+      if (!b) return;
+      const order = ['todo', 'in_progress', 'done'];
+      const next = order[(order.indexOf(b.status) + 1) % order.length];
+      setBlockStatus(blockId, next);
+    }
+
+    function openMemoModal(blockId) {
+      const b = state.blocks.find(x => x.id === blockId);
+      if (!b) return;
+      const subj = state.subjects.find(s => s.id === b.subjectId);
+      document.getElementById('memoBlockId').value = b.id;
+      document.getElementById('memoModalTitle').textContent = `✏️ ${subj ? subj.name + ' · ' : ''}${b.title}`;
+      document.getElementById('memoText').value = b.memo || '';
+      openModal('memoModal');
+    }
+
+    function saveMemo(e) {
+      e.preventDefault();
+      const id = document.getElementById('memoBlockId').value;
+      const b = state.blocks.find(x => x.id === id);
+      if (b) {
+        b.memo = document.getElementById('memoText').value.trim();
+        saveState();
+        renderAll();
+        showToast('📝 메모를 저장했어요!');
+      }
+      closeModal('memoModal');
+    }
+
+    // --- Subject CRUD ---
+    function toggleMochikomiInput() {
+      const checked = document.getElementById('subjMochikomi').checked;
+      document.getElementById('subjMochikomiWrap').classList.toggle('hidden', !checked);
+    }
+
+    function openSubjectModal(subjectId = null) {
+      renderColorPalette();
+      const form = document.getElementById('subjectForm');
+      form.reset();
+      if (subjectId) {
+        const s = state.subjects.find(x => x.id === subjectId);
+        if (!s) return;
+        document.getElementById('subjectModalTitle').textContent = '📘 과목 수정';
+        document.getElementById('subjId').value = s.id;
+        document.getElementById('subjName').value = s.name;
+        document.getElementById('subjLectures').value = s.totalLectures;
+        document.getElementById('subjExamDate').value = s.examDate;
+        document.getElementById('subjStartDate').value = s.startDate;
+        document.getElementById('subjMochikomi').checked = !!s.mochikomi;
+        document.getElementById('subjMochikomiBlocks').value = s.mochikomiBlocks || 1;
+        selectedColor = s.color;
+      } else {
+        document.getElementById('subjectModalTitle').textContent = '📘 새 과목 추가';
+        document.getElementById('subjId').value = '';
+        document.getElementById('subjLectures').value = 13;
+        document.getElementById('subjStartDate').value = todayStr();
+        document.getElementById('subjExamDate').value = addDays(todayStr(), 21);
+        document.getElementById('subjMochikomi').checked = false;
+        document.getElementById('subjMochikomiBlocks').value = 1;
+        selectedColor = PASTEL_COLORS[state.subjects.length % PASTEL_COLORS.length].hex;
+      }
+      toggleMochikomiInput();
+      renderColorPalette();
+      openModal('subjectModal');
+    }
+
+    function renderColorPalette() {
+      const el = document.getElementById('colorPalette');
+      el.innerHTML = PASTEL_COLORS.map(c => `
+        <button type="button" class="color-swatch ${c.hex === selectedColor ? 'selected' : ''}"
+          style="background:${c.hex};"
+          onclick="selectColor('${c.hex}')"></button>
+      `).join('');
+    }
+    function selectColor(hex) {
+      selectedColor = hex;
+      renderColorPalette();
+    }
+
+    function saveSubject(e) {
+      e.preventDefault();
+      const id = document.getElementById('subjId').value;
+      const name = document.getElementById('subjName').value.trim();
+      const totalLectures = Math.max(0, parseInt(document.getElementById('subjLectures').value, 10) || 0);
+      const examDate = document.getElementById('subjExamDate').value;
+      const startDate = document.getElementById('subjStartDate').value;
+      const mochikomi = document.getElementById('subjMochikomi').checked;
+      const mochikomiBlocks = Math.max(1, parseInt(document.getElementById('subjMochikomiBlocks').value, 10) || 1);
+
+      if (!name || !examDate || !startDate) return;
+
+      if (id) {
+        const s = state.subjects.find(x => x.id === id);
+        if (s) {
+          s.name = name;
+          s.totalLectures = totalLectures;
+          s.examDate = examDate;
+          s.startDate = startDate;
+          s.color = selectedColor;
+          s.mochikomi = mochikomi;
+          s.mochikomiBlocks = mochikomiBlocks;
+          syncLectureBlocksForSubject(s);
+          syncMochikomiBlocksForSubject(s);
+        }
+      } else {
+        const newSubj = {
+          id: uid(),
+          name,
+          color: selectedColor,
+          totalLectures,
+          examDate,
+          startDate,
+          maxRound: 1,
+          mochikomi,
+          mochikomiBlocks
+        };
+        state.subjects.push(newSubj);
+        syncLectureBlocksForSubject(newSubj);
+        syncMochikomiBlocksForSubject(newSubj);
+      }
+
+      runAutoSchedule(todayStr());
+      closeModal('subjectModal');
+      renderAll();
+      showToast(`☁️ "${name}" 과목과 복습 블록을 자동 배치했어요!`);
+    }
+
+    function deleteSubject(subjectId) {
+      const s = state.subjects.find(x => x.id === subjectId);
+      if (!s) return;
+      if (!confirm(`"${s.name}" 과목과 관련된 모든 복습/과제/과거문 블록을 삭제할까요?`)) return;
+      state.subjects = state.subjects.filter(x => x.id !== subjectId);
+      state.tasks = state.tasks.filter(t => t.subjectId !== subjectId);
+      state.blocks = state.blocks.filter(b => b.subjectId !== subjectId);
+      runAutoSchedule(todayStr());
+      renderAll();
+      showToast(`🗑️ "${s.name}" 과목을 삭제했어요.`);
+    }
+
+    // --- Task CRUD (Assignment / Past Paper / Exam Prep) ---
+    function openTaskModal(preselectSubjectId = null, preselectType = 'assignment') {
+      if (state.subjects.length === 0) {
+        showToast('먼저 과목을 하나 이상 추가해주세요!');
+        openSubjectModal();
+        return;
+      }
+      const sel = document.getElementById('taskSubjectId');
+      sel.innerHTML = state.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      if (preselectSubjectId) sel.value = preselectSubjectId;
+
+      document.getElementById('taskForm').reset();
+      if (preselectSubjectId) sel.value = preselectSubjectId;
+      document.getElementById('taskType').value = preselectType;
+      document.getElementById('taskStartDate').value = todayStr();
+      onTaskTypeChange();
+      onTaskSubjectChange();
+      openModal('taskModal');
+    }
+
+    function onTaskTypeChange() {
+      const type = document.getElementById('taskType').value;
+      const blocksInput = document.getElementById('taskBlocks');
+      const titleInput = document.getElementById('taskTitle');
+      if (type === 'past_paper') {
+        blocksInput.value = 1;
+        titleInput.placeholder = '예: 2024년 과거문, 2023년 기출';
+      } else if (type === 'assignment') {
+        blocksInput.value = 3;
+        titleInput.placeholder = '예: 기말 레포트, 중간 과제';
+      } else if (type === 'mochikomi') {
+        blocksInput.value = 1;
+        titleInput.placeholder = '예: 持ち込み 요약 시트 제작';
+      } else {
+        blocksInput.value = 2;
+        titleInput.placeholder = '예: 핵심 공식 총정리, 모의시험';
+      }
+      updateTaskBlocksHint();
+    }
+
+    function onTaskSubjectChange() {
+      const sid = document.getElementById('taskSubjectId').value;
+      const subj = state.subjects.find(s => s.id === sid);
+      const dueEl = document.getElementById('taskDueDate');
+      if (subj && subj.examDate) {
+        dueEl.value = subj.examDate;
+      } else {
+        dueEl.value = addDays(todayStr(), 10);
+      }
+    }
+
+    function updateTaskBlocksHint() {
+      const n = Math.max(1, parseInt(document.getElementById('taskBlocks').value, 10) || 1);
+      const mins = n * state.settings.blockMinutes;
+      document.getElementById('taskBlocksHint').textContent =
+        n > 1
+          ? `${n}블록 (${formatMinutes(mins)}) → (1/${n})~(${n}/${n})으로 나눠서 배치`
+          : `1블록 (${formatMinutes(mins)})`;
+    }
+    document.getElementById('taskBlocks').addEventListener('input', updateTaskBlocksHint);
+
+    function saveTask(e) {
+      e.preventDefault();
+      const subjectId = document.getElementById('taskSubjectId').value;
+      const type = document.getElementById('taskType').value;
+      const title = document.getElementById('taskTitle').value.trim();
+      const blockCount = Math.max(1, parseInt(document.getElementById('taskBlocks').value, 10) || 1);
+      const startDate = document.getElementById('taskStartDate').value;
+      const dueDate = document.getElementById('taskDueDate').value;
+
+      if (!subjectId || !title || !startDate || !dueDate) return;
+
+      const task = { id: uid(), subjectId, type, title, blockCount, startDate, dueDate };
+      state.tasks.push(task);
+      createBlocksForTask(task);
+      runAutoSchedule(todayStr());
+      closeModal('taskModal');
+      renderAll();
+      showToast(`📝 "${title}" (${blockCount}블록)을 일정에 추가했어요!`);
+    }
+
+    function deleteTask(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      if (!confirm(`"${t.title}" 항목과 관련 블록을 삭제할까요?`)) return;
+      state.tasks = state.tasks.filter(x => x.id !== taskId);
+      state.blocks = state.blocks.filter(b => b.taskId !== taskId);
+      runAutoSchedule(todayStr());
+      renderAll();
+      showToast(`🗑️ "${t.title}" 항목을 삭제했어요.`);
+    }
+
+    // --- Date Override & Settings ---
+    function adjustDateOverride(dateStr, delta) {
+      const cur = getDayCapacity(dateStr);
+      const next = Math.max(0, Math.min(12, cur + delta));
+      state.settings.dateOverrides[dateStr] = next;
+      runAutoSchedule(todayStr());
+      renderAll();
+    }
+
+    function clearDateOverride(dateStr) {
+      delete state.settings.dateOverrides[dateStr];
+      runAutoSchedule(todayStr());
+      renderAll();
+      showToast('요일 기본 블록 수로 되돌렸어요!');
+    }
+
+    function openTodayOverridePrompt() {
+      selectedCalDate = todayStr();
+      const d = parseDate(selectedCalDate);
+      calYear = d.getFullYear();
+      calMonth = d.getMonth();
+      switchTab('calendar');
+      showToast('오른쪽 패널에서 오늘의 가능 블록 수를 바로 조정할 수 있어요!');
+    }
+
+    function adjustWeeklyCap(wd, delta) {
+      const cur = state.settings.weeklyCapacity[wd] ?? 2;
+      state.settings.weeklyCapacity[wd] = Math.max(0, Math.min(12, cur + delta));
+      runAutoSchedule(todayStr());
+      renderAll();
+    }
+
+    function adjustBlockMinutes(delta) {
+      state.settings.blockMinutes = Math.max(30, Math.min(240, state.settings.blockMinutes + delta));
+      saveState();
+      renderAll();
+    }
+
+    // --- Render Functions ---
+    function renderAll() {
+      const today = todayStr();
+      document.getElementById('todaySubtitle').textContent =
+        `${formatKoDate(today)} · 1블록 = ${state.settings.blockMinutes}분 (${formatMinutes(state.settings.blockMinutes)})`;
+
+      renderBanners();
+      renderStats();
+      renderTodayTab();
+      renderCalendarTab();
+      renderSubjectsTab();
+      renderSettingsTab();
+    }
+
+    function renderBanners() {
+      const area = document.getElementById('bannersArea');
+      const suggestions = getSmartSuggestions();
+      area.innerHTML = '';
+      suggestions.forEach(s => {
+        const div = document.createElement('div');
+        div.className = `banner banner-${s.type}`;
+        div.innerHTML = `
+          <div class="banner-text">
+            <span class="banner-emoji">${s.emoji}</span>
+            <span>${s.text}</span>
+          </div>
+          <div class="banner-actions"></div>
+        `;
+        const actWrap = div.querySelector('.banner-actions');
+        s.actions.forEach(a => {
+          const btn = document.createElement('button');
+          btn.className = `btn ${a.cls}`;
+          btn.textContent = a.label;
+          btn.onclick = a.fn;
+          actWrap.appendChild(btn);
+        });
+        area.appendChild(div);
+      });
+    }
+
+    function renderStats() {
+      const today = todayStr();
+      const byDate = getBlocksByDateMap();
+      const todayBlocks = byDate[today] || [];
+      const todayDone = todayBlocks.filter(b => b.status === 'done').length;
+      const todayCap = getDayCapacity(today);
+
+      const totalBlocks = state.blocks.length;
+      const totalDone = state.blocks.filter(b => b.status === 'done').length;
+      const overallPct = totalBlocks ? Math.round((totalDone / totalBlocks) * 100) : 0;
+
+      const overload = getOverloadInfo();
+
+      // Nearest exam/task deadline
+      const upcomingDeadlines = [];
+      state.subjects.forEach(s => {
+        if (s.examDate && s.examDate >= today) {
+          upcomingDeadlines.push({ label: `${s.name} 시험`, date: s.examDate });
+        }
+      });
+      state.tasks.forEach(t => {
+        if (t.dueDate && t.dueDate >= today) {
+          upcomingDeadlines.push({ label: t.title, date: t.dueDate });
+        }
+      });
+      upcomingDeadlines.sort((a, b) => a.date.localeCompare(b.date));
+      const nearest = upcomingDeadlines[0];
+
+      document.getElementById('todayCountBadge').textContent = `${todayDone}/${todayBlocks.length}`;
+      document.getElementById('subjectCountBadge').textContent = state.subjects.length;
+
+      document.getElementById('statsRow').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">🌤️ 오늘 진행</div>
+          <div class="stat-value">${todayDone} / ${todayBlocks.length} <span style="font-size:14px; font-weight:600;">블록</span></div>
+          <div class="stat-note">오늘 가능 ${todayCap}블록 · ${formatMinutes(todayBlocks.length * state.settings.blockMinutes)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">📈 전체 달성률</div>
+          <div class="stat-value">${overallPct}%</div>
+          <div class="stat-note">총 ${totalDone} / ${totalBlocks} 블록 완료</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">⏰ 가장 가까운 마감</div>
+          <div class="stat-value">${nearest ? 'D-' + diffDays(today, nearest.date) : '—'}</div>
+          <div class="stat-note">${nearest ? escapeHtml(nearest.label) + ' (' + formatKoDate(nearest.date) + ')' : '등록된 마감일 없음'}</div>
+        </div>
+        <div class="stat-card" style="${overload.overloadDays > 0 ? 'border-color:#ffb8c6; background:#fff6f8;' : ''}">
+          <div class="stat-label">🫧 스케줄 여유도</div>
+          <div class="stat-value" style="color:${overload.overloadDays > 0 ? 'var(--coral-text)' : 'var(--mint-text)'};">
+            ${overload.overloadDays > 0 ? '주의 ' + overload.overloadDays + '일' : '여유로움'}
+          </div>
+          <div class="stat-note">${overload.overloadDays > 0 ? '초과 블록 ' + overload.overloadExcessBlocks + '개 발생' : '모든 일정이 블록 안에 쏙!'}</div>
+        </div>
+      `;
+    }
+
+    function renderBlockItemHTML(b) {
+      const subj = state.subjects.find(s => s.id === b.subjectId);
+      const col = getColorStyle(subj?.color);
+      const statusIcon = b.status === 'done' ? '✓' : b.status === 'in_progress' ? '◐' : '';
+
+      let kindPill = `<span class="pill pill-kind">📖 복습</span>`;
+      if (b.kind === 'assignment') kindPill = `<span class="pill pill-assign">📄 과제</span>`;
+      else if (b.kind === 'past_paper') kindPill = `<span class="pill pill-past">📚 과거문</span>`;
+      else if (b.kind === 'exam_prep') kindPill = `<span class="pill pill-kind">✨ 시험준비</span>`;
+      else if (b.kind === 'mochikomi') kindPill = `<span class="pill pill-mochikomi">📎 持ち込み 자료</span>`;
+
+      return `
+        <div class="block-item status-${b.status}">
+          <button class="status-btn ${b.status}" onclick="cycleBlockStatus('${b.id}')" title="상태 전환 (미완료 → 하는 중 → 완료)">
+            ${statusIcon}
+          </button>
+          <div class="block-body">
+            <div class="block-meta">
+              <span class="pill" style="background:${col.bg}; color:${col.text};">
+                ${escapeHtml(subj ? subj.name : '과목')}
+              </span>
+              ${kindPill}
+              <span class="pill pill-time">⏱ ${state.settings.blockMinutes}분</span>
+            </div>
+            <div class="block-title">${escapeHtml(b.title)}</div>
+            ${b.memo ? `<div class="block-memo-preview">✏️ ${escapeHtml(b.memo)}</div>` : ''}
+          </div>
+          <div class="block-controls">
+            <div class="state-chips">
+              <button class="state-chip ${b.status === 'todo' ? 'active-todo' : ''}" onclick="setBlockStatus('${b.id}', 'todo')">예정</button>
+              <button class="state-chip ${b.status === 'in_progress' ? 'active-in_progress' : ''}" onclick="setBlockStatus('${b.id}', 'in_progress')">하는 중</button>
+              <button class="state-chip ${b.status === 'done' ? 'active-done' : ''}" onclick="setBlockStatus('${b.id}', 'done')">완료</button>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button class="btn btn-ghost btn-xs" onclick="openPomodoro('${b.id}', true)" title="25분 뽀모도로 타이머 시작">⏱ 타이머</button>
+              <button class="btn btn-ghost btn-xs" onclick="openMemoModal('${b.id}')">✏️ ${b.memo ? '메모 수정' : '메모'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTodayTab() {
+      const today = todayStr();
+      const byDate = getBlocksByDateMap();
+      const todayBlocks = byDate[today] || [];
+      const cap = getDayCapacity(today);
+      const isOverload = todayBlocks.length > cap;
+
+      document.getElementById('todayCapInfo').innerHTML = `
+        오늘 배정 <strong>${todayBlocks.length}블록</strong> / 가능 ${cap}블록
+        (${formatMinutes(todayBlocks.length * state.settings.blockMinutes)})
+        ${isOverload ? `<span class="pill pill-warn" style="margin-left:6px;">⚠️ ${todayBlocks.length - cap}블록 초과</span>` : ''}
+      `;
+
+      const listEl = document.getElementById('todayBlockList');
+      if (todayBlocks.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-box">
+            <div class="empty-emoji">☁️</div>
+            <div style="font-weight:700; margin-bottom:4px;">오늘 배정된 공부 블록이 없어요!</div>
+            <div style="font-size:13px;">과목을 추가하거나, 여유로운 하루를 즐겨보세요 ✨</div>
+            ${state.subjects.length === 0 ? `<button class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="openSubjectModal()">＋ 첫 과목 추가하기</button>` : ''}
+          </div>
+        `;
+      } else {
+        // Sort: in_progress -> todo -> done, and mochikomi last within same status
+        const order = { in_progress: 0, todo: 1, done: 2 };
+        const sorted = [...todayBlocks].sort((a, b) => {
+          if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
+          return (a.kind === 'mochikomi' ? 1 : 0) - (b.kind === 'mochikomi' ? 1 : 0);
+        });
+        listEl.innerHTML = `<div class="block-list">${sorted.map(renderBlockItemHTML).join('')}</div>`;
+      }
+
+      // Dashboard mini subject cards
+      const dashSubjEl = document.getElementById('dashboardSubjects');
+      if (state.subjects.length === 0) {
+        dashSubjEl.innerHTML = `
+          <div class="empty-box">
+            <div class="empty-emoji">📚</div>
+            <div style="font-weight:700; margin-bottom:4px;">아직 등록된 과목이 없어요</div>
+            <div style="font-size:13px;">과목과 수업 회차를 입력하면 복습 블록이 자동으로 생겨요!</div>
+          </div>
+        `;
+      } else {
+        dashSubjEl.innerHTML = state.subjects.map(s => renderSubjectCardHTML(s, true)).join('');
+      }
+    }
+
+    function renderSubjectCardHTML(subj, compact = false) {
+      const col = getColorStyle(subj.color);
+      const stats = computeSubjectStats(subj);
+      const tasks = state.tasks.filter(t => t.subjectId === subj.id);
+
+      const ddayText = stats.dday === null ? '' :
+        stats.dday > 0 ? `시험 D-${stats.dday}` :
+        stats.dday === 0 ? '시험 D-DAY' : `시험 D+${Math.abs(stats.dday)}`;
+
+      const roundsHTML = stats.rounds.map(r => `
+        <div class="prog-row">
+          <div class="prog-label-line">
+            <span>${r.round}회독 (${r.done}/${r.total})</span>
+            <strong>${r.pct}%</strong>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" style="width:${r.pct}%; background:${col.hex};"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const tasksHTML = !compact && tasks.length > 0 ? `
+        <div class="subject-tasks-mini">
+          ${tasks.map(t => {
+            const tBlocks = state.blocks.filter(b => b.taskId === t.id);
+            const tDone = tBlocks.filter(b => b.status === 'done').length;
+            const icon = t.type === 'past_paper' ? '📚' : t.type === 'assignment' ? '📄' : t.type === 'mochikomi' ? '📎' : '✨';
+            return `
+              <div class="mini-task-row">
+                <span>${icon} <strong>${escapeHtml(t.title)}</strong> · ${tDone}/${tBlocks.length}블록 (마감 ${t.dueDate.slice(5)})</span>
+                <button class="btn btn-ghost btn-xs" onclick="deleteTask('${t.id}')" title="삭제">✕</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <div class="subject-card">
+          <div class="subject-accent-bar" style="background:${col.hex};"></div>
+          <div class="subject-top">
+            <div class="subject-name-wrap">
+              <span class="subject-dot" style="background:${col.hex};"></span>
+              <span class="subject-name">${escapeHtml(subj.name)}</span>
+              ${ddayText ? `<span class="dday-badge ${stats.dday !== null && stats.dday <= 5 ? 'urgent' : ''}">${ddayText}</span>` : ''}
+              ${subj.mochikomi ? `<span class="pill pill-mochikomi" style="font-size:11px;">📎 持ち込み</span>` : ''}
+            </div>
+            <span style="font-size:12px; color:var(--text-sub);">${subj.totalLectures}회차</span>
+          </div>
+
+          <div class="progress-group">
+            ${roundsHTML}
+            <div class="prog-row">
+              <div class="prog-label-line">
+                <span><strong>전체 진행률</strong> (${stats.doneAll}/${stats.allCount} 블록)</span>
+                <strong style="color:${col.text};">${stats.totalPct}%</strong>
+              </div>
+              <div class="prog-track">
+                <div class="prog-fill" style="width:${stats.totalPct}%; background:linear-gradient(90deg, ${col.hex}, var(--blue-500));"></div>
+              </div>
+            </div>
+          </div>
+
+          ${tasksHTML}
+
+          <div class="subject-actions">
+            <button class="btn btn-soft btn-xs" onclick="openTaskModal('${subj.id}', 'assignment')">＋ 과제</button>
+            <button class="btn btn-soft btn-xs" onclick="openTaskModal('${subj.id}', 'past_paper')">＋ 과거문</button>
+            <button class="btn btn-soft btn-xs" onclick="openTaskModal('${subj.id}', 'mochikomi')">＋ 持ち込み</button>
+            ${subj.totalLectures > 0 ? `<button class="btn btn-mint btn-xs" onclick="addRoundToSubject('${subj.id}')">＋ ${(subj.maxRound || 1) + 1}회독 추가</button>` : ''}
+            ${(subj.maxRound || 1) >= 2 ? `<button class="btn btn-coral btn-xs" onclick="removeRoundFromSubject('${subj.id}', ${subj.maxRound})">− ${subj.maxRound}회독 삭제</button>` : ''}
+            ${!compact ? `
+              <button class="btn btn-ghost btn-xs" onclick="openSubjectModal('${subj.id}')">수정</button>
+              <button class="btn btn-ghost btn-xs" onclick="deleteSubject('${subj.id}')">삭제</button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSubjectsTab() {
+      const grid = document.getElementById('allSubjectsGrid');
+      if (state.subjects.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-box" style="grid-column: 1 / -1;">
+            <div class="empty-emoji">🎀</div>
+            <div style="font-weight:700; margin-bottom:4px;">등록된 과목이 아직 없어요</div>
+            <div style="font-size:13px; margin-bottom:12px;">과목을 추가해서 자동 스터디 플랜을 시작해보세요!</div>
+            <button class="btn btn-primary btn-sm" onclick="openSubjectModal()">＋ 첫 과목 추가하기</button>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = state.subjects.map(s => renderSubjectCardHTML(s, false)).join('');
+      }
+    }
+
+    // --- Calendar Render ---
+    function changeMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendarTab();
+    }
+    function jumpToToday() {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      selectedCalDate = todayStr();
+      renderCalendarTab();
+    }
+    function selectCalDate(dateStr) {
+      selectedCalDate = dateStr;
+      renderCalendarTab();
+    }
+
+    function getDeadlinesByDate() {
+      const map = {};
+      state.subjects.forEach(s => {
+        if (!s.examDate) return;
+        if (!map[s.examDate]) map[s.examDate] = [];
+        map[s.examDate].push({ type: 'exam', label: `📝 ${s.name} 시험` });
+      });
+      state.tasks.forEach(t => {
+        if (!t.dueDate) return;
+        if (!map[t.dueDate]) map[t.dueDate] = [];
+        const icon = t.type === 'past_paper' ? '📚' : t.type === 'assignment' ? '📄' : '✨';
+        map[t.dueDate].push({ type: t.type, label: `${icon} ${t.title}` });
+      });
+      return map;
+    }
+
+    function renderCalendarTab() {
+      document.getElementById('calMonthTitle').textContent = `${calYear}년 ${calMonth + 1}월`;
+      const today = todayStr();
+      const byDate = getBlocksByDateMap();
+      const deadlinesMap = getDeadlinesByDate();
+
+      const firstDay = new Date(calYear, calMonth, 1);
+      const startOffset = firstDay.getDay();
+      const gridStart = new Date(calYear, calMonth, 1 - startOffset);
+
+      const cells = [];
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(gridStart);
+        d.setDate(gridStart.getDate() + i);
+        const dStr = toDateStr(d);
+        const inMonth = d.getMonth() === calMonth;
+        const blocks = byDate[dStr] || [];
+        const cap = getDayCapacity(dStr);
+        const isOverload = blocks.length > cap && dStr >= today;
+        const hasOverride = Object.prototype.hasOwnProperty.call(state.settings.dateOverrides, dStr);
+        const deadlines = deadlinesMap[dStr] || [];
+
+        const cls = [
+          'cal-cell',
+          !inMonth ? 'other-month' : '',
+          dStr === today ? 'is-today' : '',
+          dStr === selectedCalDate ? 'selected' : '',
+          isOverload ? 'overload' : ''
+        ].join(' ');
+
+        const dlHTML = deadlines.slice(0, 2).map(dl => `
+          <div class="cal-deadline-chip ${dl.type === 'assignment' ? 'assign' : dl.type === 'past_paper' ? 'past' : ''}">
+            ${escapeHtml(dl.label)}
+          </div>
+        `).join('');
+
+        const blocksPreview = blocks.slice(0, 3).map(b => {
+          const subj = state.subjects.find(s => s.id === b.subjectId);
+          const col = getColorStyle(subj?.color);
+          return `
+            <div class="cal-mini-block ${b.status === 'done' ? 'done' : ''}" style="background:${col.bg}; color:${col.text};">
+              ${b.status === 'done' ? '✓' : b.status === 'in_progress' ? '◐' : '•'} ${escapeHtml(subj ? subj.name : '')} ${b.kind === 'lecture' ? (b.round > 1 ? b.round + '회독 ' : '') + b.lectureIndex + '강' : b.title}
+            </div>
+          `;
+        }).join('');
+        const moreHTML = blocks.length > 3 ? `<div style="font-size:10px; color:var(--text-sub); text-align:right;">+${blocks.length - 3}개 더</div>` : '';
+
+        cells.push(`
+          <div class="${cls}" onclick="selectCalDate('${dStr}')">
+            <div class="cal-cell-top">
+              <span class="cal-date-num">${d.getDate()}</span>
+              <span class="cal-cap-tag ${isOverload ? 'overload' : ''} ${hasOverride ? 'override' : ''}" title="${hasOverride ? '특정일 예외 설정됨' : '요일 기본 블록'}">
+                ${isOverload ? '⚠️ ' : ''}${blocks.length}/${cap}
+              </span>
+            </div>
+            ${dlHTML ? `<div class="cal-deadlines">${dlHTML}</div>` : ''}
+            <div class="cal-block-dots">${blocksPreview}${moreHTML}</div>
+          </div>
+        `);
+      }
+      document.getElementById('calGrid').innerHTML = cells.join('');
+
+      // Selected day side detail
+      const selBlocks = byDate[selectedCalDate] || [];
+      const selCap = getDayCapacity(selectedCalDate);
+      const hasOv = Object.prototype.hasOwnProperty.call(state.settings.dateOverrides, selectedCalDate);
+      const selDeadlines = deadlinesMap[selectedCalDate] || [];
+      const isOverload = selBlocks.length > selCap && selectedCalDate >= today;
+
+      document.getElementById('selectedDayTitle').textContent = `📅 ${formatKoDate(selectedCalDate)}`;
+      document.getElementById('selectedDaySub').innerHTML =
+        `배정 ${selBlocks.length}블록 (${formatMinutes(selBlocks.length * state.settings.blockMinutes)})` +
+        (isOverload ? ` · <strong style="color:var(--coral-text);">⚠️ ${selBlocks.length - selCap}블록 과부하</strong>` : '');
+
+      document.getElementById('selectedDayOverride').innerHTML = `
+        <div class="override-box">
+          <div>
+            <div style="font-weight:700; font-size:13.5px;">이 날의 가능 블록 수</div>
+            <div style="font-size:11.5px; color:var(--text-sub);">
+              ${hasOv ? '✨ 특정일 예외 설정 적용 중' : '요일 기본값 적용 중'}
+              ${hasOv ? `<button class="btn btn-ghost btn-xs" style="padding:2px 6px;" onclick="clearDateOverride('${selectedCalDate}')">기본값으로</button>` : ''}
+            </div>
+          </div>
+          <div class="stepper">
+            <button onclick="adjustDateOverride('${selectedCalDate}', -1)">−</button>
+            <div class="stepper-val">${selCap}블록</div>
+            <button onclick="adjustDateOverride('${selectedCalDate}', 1)">＋</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('selectedDayDeadlines').innerHTML = selDeadlines.length > 0 ? `
+        <div style="margin-bottom:12px; display:flex; flex-wrap:wrap; gap:6px;">
+          ${selDeadlines.map(dl => `<span class="pill pill-warn">📌 마감: ${escapeHtml(dl.label)}</span>`).join('')}
+        </div>
+      ` : '';
+
+      const sortedSelBlocks = [...selBlocks].sort((a, b) => (a.kind === 'mochikomi' ? 1 : 0) - (b.kind === 'mochikomi' ? 1 : 0));
+      document.getElementById('selectedDayBlocks').innerHTML = sortedSelBlocks.length > 0
+        ? `<div class="block-list">${sortedSelBlocks.map(renderBlockItemHTML).join('')}</div>`
+        : `<div class="empty-box" style="padding:24px 12px;"><div style="font-size:13px;">이 날에 배정된 공부 블록이 없어요 ☁️</div></div>`;
+    }
+
+    // --- Settings Render ---
+    function renderSettingsTab() {
+      const grid = document.getElementById('weekdaySettingsGrid');
+      const order = [1, 2, 3, 4, 5, 6, 0]; // Mon..Sun
+      grid.innerHTML = order.map(wd => {
+        const cap = state.settings.weeklyCapacity[wd] ?? 2;
+        return `
+          <div class="weekday-card">
+            <div class="weekday-name" style="color:${wd === 0 ? '#e26d85' : wd === 6 ? '#4b8fe8' : 'var(--text-main)'};">
+              ${WEEKDAYS_KO[wd]}요일
+            </div>
+            <div class="stepper">
+              <button onclick="adjustWeeklyCap(${wd}, -1)">−</button>
+              <div class="stepper-val">${cap}</div>
+              <button onclick="adjustWeeklyCap(${wd}, 1)">＋</button>
+            </div>
+            <div class="weekday-time">${formatMinutes(cap * state.settings.blockMinutes)}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('blockMinutesVal').textContent = `${state.settings.blockMinutes}분`;
+    }
+
+    // --- Backup / Restore / Sample Data ---
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cloud-study-planner-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('💾 백업 JSON 파일을 저장했어요!');
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.subjects || !parsed.blocks) throw new Error('Invalid');
+          state = Object.assign(defaultState(), parsed);
+          saveState();
+          renderAll();
+          showToast('⬆️ 백업 데이터를 성공적으로 불러왔어요!');
+        } catch {
+          showToast('⚠️ 올바른 백업 JSON 파일이 아니에요.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function loadSampleData() {
+      if (state.subjects.length > 0 && !confirm('현재 데이터를 예시 데이터로 교체할까요?')) return;
+      state = defaultState();
+      const t = todayStr();
+
+      const s1 = { id: uid(), name: '미시경제학', color: PASTEL_COLORS[0].hex, totalLectures: 13, examDate: addDays(t, 16), startDate: t, maxRound: 1, mochikomi: false, mochikomiBlocks: 1 };
+      const s2 = { id: uid(), name: '일본근대사', color: PASTEL_COLORS[2].hex, totalLectures: 10, examDate: addDays(t, 14), startDate: t, maxRound: 1, mochikomi: true, mochikomiBlocks: 1 };
+      const s3 = { id: uid(), name: '기초통계학', color: PASTEL_COLORS[1].hex, totalLectures: 12, examDate: addDays(t, 20), startDate: t, maxRound: 1, mochikomi: false, mochikomiBlocks: 1 };
+
+      state.subjects.push(s1, s2, s3);
+      state.subjects.forEach(s => {
+        syncLectureBlocksForSubject(s);
+        syncMochikomiBlocksForSubject(s);
+      });
+
+      const tasks = [
+        { id: uid(), subjectId: s2.id, type: 'assignment', title: '기말 레포트', blockCount: 3, startDate: t, dueDate: addDays(t, 7) },
+        { id: uid(), subjectId: s1.id, type: 'past_paper', title: '2024년 과거문', blockCount: 1, startDate: t, dueDate: addDays(t, 15) },
+        { id: uid(), subjectId: s1.id, type: 'past_paper', title: '2023년 과거문', blockCount: 1, startDate: t, dueDate: addDays(t, 15) },
+        { id: uid(), subjectId: s3.id, type: 'past_paper', title: '2024년 과거문', blockCount: 1, startDate: t, dueDate: addDays(t, 19) }
+      ];
+      tasks.forEach(tk => {
+        state.tasks.push(tk);
+        createBlocksForTask(tk);
+      });
+
+      // Mark 2 blocks as already completed to show progress bars nicely
+      const firstTwo = state.blocks.filter(b => b.subjectId === s1.id && b.kind === 'lecture' && b.lectureIndex <= 2);
+      firstTwo.forEach(b => { b.status = 'done'; b.completedDate = t; });
+
+      runAutoSchedule(t);
+      dismissedBanners.clear();
+      renderAll();
+      showToast('🎀 예시 과목(3과목 + 레포트 + 과거문)을 채워넣었어요!');
+    }
+
+    function resetAllData() {
+      if (!confirm('정말 모든 과목과 일정을 초기화할까요?')) return;
+      state = defaultState();
+      saveState();
+      dismissedBanners.clear();
+      renderAll();
+      showToast('🗑️ 모든 데이터를 초기화했어요.');
+    }
+
+    // --- UI Helpers ---
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      ['today', 'calendar', 'subjects', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+    document.querySelectorAll('.modal-backdrop').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target === el) el.classList.remove('open');
+      });
+    });
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      div.className = 'toast';
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(() => div.remove(), 2900);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --- Pomodoro Timer (25분 집중 + 5분 휴식) ---
+    const POMO_FOCUS_SEC = 25 * 60;
+    const POMO_BREAK_SEC = 5 * 60;
+    const POMO_RING_CIRC = 2 * Math.PI * 66; // 414.69
+    const BASE_DOC_TITLE = '구름 스터디 플래너 ☁️ — 파스텔 블루 블록 일정관리';
+
+    const pomo = {
+      open: false,
+      minimized: false,
+      running: false,
+      mode: 'focus', // 'focus' | 'break'
+      secondsLeft: POMO_FOCUS_SEC,
+      blockId: null,
+      completedSessions: 0,
+      intervalId: null
+    };
+
+    function playChime(isBreakStart = true) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = isBreakStart ? [523.25, 659.25, 783.99] : [659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          const start = ctx.currentTime + idx * 0.16;
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.45);
+        });
+      } catch (e) {}
+    }
+
+    function openPomodoro(blockId = null, autoStart = false) {
+      if (blockId && pomo.blockId !== blockId) {
+        pausePomodoro();
+        pomo.blockId = blockId;
+        pomo.mode = 'focus';
+        pomo.secondsLeft = POMO_FOCUS_SEC;
+        pomo.completedSessions = 0;
+      }
+      pomo.open = true;
+      pomo.minimized = false;
+      if (autoStart) startPomodoro();
+      updatePomodoroUI();
+    }
+
+    function startPomodoro() {
+      if (pomo.running) return;
+      pomo.running = true;
+      pomo.intervalId = setInterval(() => {
+        pomo.secondsLeft--;
+        if (pomo.secondsLeft <= 0) {
+          handlePomodoroPhaseEnd();
+        } else {
+          updatePomodoroUI();
+        }
+      }, 1000);
+      updatePomodoroUI();
+    }
+
+    function pausePomodoro() {
+      pomo.running = false;
+      if (pomo.intervalId) {
+        clearInterval(pomo.intervalId);
+        pomo.intervalId = null;
+      }
+      document.title = BASE_DOC_TITLE;
+      updatePomodoroUI();
+    }
+
+    function togglePomodoro() {
+      if (pomo.running) pausePomodoro();
+      else startPomodoro();
+    }
+
+    function resetPomodoro() {
+      pausePomodoro();
+      pomo.secondsLeft = pomo.mode === 'focus' ? POMO_FOCUS_SEC : POMO_BREAK_SEC;
+      updatePomodoroUI();
+    }
+
+    function switchPomodoroMode(mode) {
+      pausePomodoro();
+      pomo.mode = mode;
+      pomo.secondsLeft = mode === 'focus' ? POMO_FOCUS_SEC : POMO_BREAK_SEC;
+      updatePomodoroUI();
+    }
+
+    function skipPomodoroPhase() {
+      pausePomodoro();
+      if (pomo.mode === 'focus') {
+        pomo.mode = 'break';
+        pomo.secondsLeft = POMO_BREAK_SEC;
+      } else {
+        pomo.mode = 'focus';
+        pomo.secondsLeft = POMO_FOCUS_SEC;
+      }
+      updatePomodoroUI();
+    }
+
+    function handlePomodoroPhaseEnd() {
+      pausePomodoro();
+      if (pomo.mode === 'focus') {
+        pomo.completedSessions++;
+        playChime(true);
+        showToast('🎉 25분 집중 완료! 이제 5분간 푹 쉬어주세요 🍵');
+        pomo.mode = 'break';
+        pomo.secondsLeft = POMO_BREAK_SEC;
+        startPomodoro(); // Automatically start 5-minute break!
+      } else {
+        playChime(false);
+        showToast('☁️ 5분 휴식 끝! 시작 버튼을 눌러 다음 25분 집중을 시작해요!');
+        pomo.mode = 'focus';
+        pomo.secondsLeft = POMO_FOCUS_SEC;
+        updatePomodoroUI();
+      }
+    }
+
+    function minimizePomodoro() {
+      pomo.minimized = true;
+      updatePomodoroUI();
+    }
+
+    function expandPomodoro() {
+      pomo.minimized = false;
+      updatePomodoroUI();
+    }
+
+    function closePomodoro() {
+      pausePomodoro();
+      pomo.open = false;
+      pomo.minimized = false;
+      updatePomodoroUI();
+    }
+
+    function completeActivePomodoroBlock() {
+      if (!pomo.blockId) return;
+      const targetId = pomo.blockId;
+      pausePomodoro();
+      setBlockStatus(targetId, 'done');
+      pomo.open = false;
+      pomo.blockId = null;
+      updatePomodoroUI();
+    }
+
+    function updatePomodoroUI() {
+      const widget = document.getElementById('pomoWidget');
+      const mini = document.getElementById('pomoMini');
+      if (!widget || !mini) return;
+
+      widget.classList.toggle('hidden', !pomo.open || pomo.minimized);
+      mini.classList.toggle('hidden', !pomo.open || !pomo.minimized);
+
+      const isBreak = pomo.mode === 'break';
+      widget.classList.toggle('mode-break', isBreak);
+      mini.classList.toggle('mode-break', isBreak);
+
+      const mm = String(Math.floor(pomo.secondsLeft / 60)).padStart(2, '0');
+      const ss = String(pomo.secondsLeft % 60).padStart(2, '0');
+      const timeText = `${mm}:${ss}`;
+
+      document.getElementById('pomoDigits').textContent = timeText;
+      document.getElementById('pomoMiniTime').textContent = timeText;
+      document.getElementById('pomoMiniIcon').textContent = isBreak ? '🍵' : '☁️';
+
+      const totalSec = isBreak ? POMO_BREAK_SEC : POMO_FOCUS_SEC;
+      const progress = (totalSec - pomo.secondsLeft) / totalSec;
+      const offset = POMO_RING_CIRC * (1 - progress);
+      document.getElementById('pomoRingFg').style.strokeDashoffset = offset;
+
+      document.getElementById('pomoHeaderTitle').textContent = isBreak ? '🍵 휴식 타이머' : '☁️ 집중 타이머';
+      document.getElementById('pomoTabFocus').className = `pomo-mode-btn ${!isBreak ? 'active-focus' : ''}`;
+      document.getElementById('pomoTabBreak').className = `pomo-mode-btn ${isBreak ? 'active-break' : ''}`;
+
+      document.getElementById('pomoPhaseLabel').textContent = pomo.running
+        ? (isBreak ? '잠깐 쉬어가는 중 🍵' : '열심히 집중하는 중 ✨')
+        : (isBreak ? '5분 휴식 대기 중' : '25분 집중 대기 중');
+
+      const toggleBtn = document.getElementById('pomoToggleBtn');
+      toggleBtn.textContent = pomo.running ? '⏸ 일시정지' : '▶ 시작';
+
+      const block = pomo.blockId ? state.blocks.find(b => b.id === pomo.blockId) : null;
+      const subj = block ? state.subjects.find(s => s.id === block.subjectId) : null;
+      const labelText = block ? `${subj ? subj.name + ' · ' : ''}${block.title}` : '자유 집중 모드 (25분 + 5분)';
+      document.getElementById('pomoBlockLabel').textContent = labelText;
+      document.getElementById('pomoMiniTitle').textContent = block ? block.title : (isBreak ? '휴식 중' : '집중 중');
+
+      const completeBtn = document.getElementById('pomoCompleteBlockBtn');
+      completeBtn.classList.toggle('hidden', !block || block.status === 'done');
+
+      // 4-session dots (4 x 25m = 100m ≈ 1 block of 105m)
+      const dotsHTML = [0, 1, 2, 3].map(i =>
+        `<span class="pomo-dot ${i < (pomo.completedSessions % 4 || (pomo.completedSessions >= 4 ? 4 : 0)) ? 'filled' : ''}"></span>`
+      ).join('');
+      document.getElementById('pomoSessions').innerHTML =
+        `${dotsHTML} <span style="margin-left:4px;">집중 ${pomo.completedSessions}회 완료 (4회 ≈ 1블록)</span>`;
+
+      if (pomo.running) {
+        document.title = `${isBreak ? '🍵' : '☁️'} ${timeText} ${isBreak ? '휴식' : '집중'} | 구름 스터디 플래너`;
+      } else {
+        document.title = BASE_DOC_TITLE;
+      }
+    }
+
+    // Initial render
+    renderAll();
+  </script>
+
+  <!-- Firebase Realtime Cloud Sync (Firestore + Google Sign-In) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+    import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAqP6ATTPTuXYVUjvPSsaxxA12YjjNSRno",
+      authDomain: "cloud-study-planner-2085d.firebaseapp.com",
+      projectId: "cloud-study-planner-2085d",
+      storageBucket: "cloud-study-planner-2085d.firebasestorage.app",
+      messagingSenderId: "251955380284",
+      appId: "1:251955380284:web:633d89e764c4ba460c8339",
+      measurementId: "G-61Q5J7BL8M"
+    };
+
+    const isConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('YOUR_');
+    window.cloudIsReady = isConfigured;
+    window.cloudUser = null;
+
+    const topBtn = document.getElementById('cloudSyncBtn');
+    const loginBtn = document.getElementById('cloudLoginBtn');
+    const logoutBtn = document.getElementById('cloudLogoutBtn');
+    const detailEl = document.getElementById('cloudSyncDetail');
+
+    if (!isConfigured) {
+      topBtn.textContent = '💾 로컬 저장';
+      loginBtn.textContent = '☁️ Firebase 설정 연결 대기 중';
+      loginBtn.disabled = true;
+      loginBtn.style.opacity = '0.65';
+      detailEl.textContent = 'Firebase 설정값(6줄)을 연결하면 맥북 ↔ 핸드폰 실시간 동기화가 바로 켜져요!';
+    } else {
+      const app = initializeApp(FIREBASE_CONFIG);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const provider = new GoogleAuthProvider();
+
+      let unsubscribeSnapshot = null;
+      let saveTimer = null;
+      let lastSyncedJson = '';
+
+      function updateCloudUI(user, statusText = '') {
+        window.cloudUser = user;
+        if (user) {
+          topBtn.textContent = statusText || '☁️ 동기화됨';
+          topBtn.className = 'btn btn-mint btn-sm';
+          loginBtn.classList.add('hidden');
+          logoutBtn.classList.remove('hidden');
+          detailEl.textContent = `${user.email} 계정으로 실시간 동기화 중이에요 ✨`;
+        } else {
+          topBtn.textContent = '☁️ 구글 로그인';
+          topBtn.className = 'btn btn-soft btn-sm';
+          loginBtn.classList.remove('hidden');
+          logoutBtn.classList.add('hidden');
+          detailEl.textContent = 'Google 계정으로 로그인하면 맥북과 핸드폰이 실시간으로 동기화돼요';
+        }
+      }
+
+      window.cloudSignIn = async () => {
+        try {
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
+            await signInWithRedirect(auth, provider);
+          } else {
+            showToast('⚠️ 로그인 오류: ' + (err.message || err.code));
+          }
+        }
+      };
+
+      window.cloudSignOut = async () => {
+        if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+        await signOut(auth);
+        showToast('로그아웃되었어요. (로컬 데이터는 유지됩니다)');
+      };
+
+      window.cloudSyncSave = (currentState) => {
+        if (!auth.currentUser) return;
+        const json = JSON.stringify(currentState);
+        if (json === lastSyncedJson) return;
+        clearTimeout(saveTimer);
+        updateCloudUI(auth.currentUser, '☁️ 저장 중...');
+        saveTimer = setTimeout(async () => {
+          try {
+            const ref = doc(db, 'users', auth.currentUser.uid, 'planners', 'main');
+            await setDoc(ref, { payload: json, updatedAt: Date.now() });
+            lastSyncedJson = json;
+            updateCloudUI(auth.currentUser, '☁️ 동기화됨');
+          } catch (e) {
+            updateCloudUI(auth.currentUser, '⚠️ 동기화 오류');
+          }
+        }, 400);
+      };
+
+      onAuthStateChanged(auth, (user) => {
+        if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+        updateCloudUI(user);
+        if (!user) return;
+
+        const ref = doc(db, 'users', user.uid, 'planners', 'main');
+        let firstLoad = true;
+        unsubscribeSnapshot = onSnapshot(ref, (snap) => {
+          if (snap.exists() && snap.data().payload) {
+            const remoteJson = snap.data().payload;
+            if (remoteJson !== lastSyncedJson) {
+              lastSyncedJson = remoteJson;
+              try {
+                const parsed = JSON.parse(remoteJson);
+                state = Object.assign(defaultState(), parsed);
+                saveState(true);
+                renderAll();
+                if (firstLoad) showToast('☁️ 클라우드 일정을 불러왔어요!');
+              } catch (e) {}
+            }
+          } else if (firstLoad && state.subjects.length > 0) {
+            // Cloud is empty, upload existing local data automatically
+            window.cloudSyncSave(state);
+            showToast('☁️ 현재 일정을 클라우드에 저장했어요!');
+          }
+          firstLoad = false;
+        });
+      });
+    }
+  </script>
+</body>
+</html>
