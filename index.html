@@ -3242,7 +3242,8 @@
         .replace(/"/g, '&quot;');
     }
 
-    // --- Pomodoro Timer (25분 집중 + 5분 휴식) ---
+    // --- Pomodoro Timer (25분 집중 + 5분 휴식, 백그라운드/화면꺼짐 완벽 대응) ---
+    const POMO_STORAGE_KEY = 'pastel_pomo_state_v1';
     const POMO_FOCUS_SEC = 25 * 60;
     const POMO_BREAK_SEC = 5 * 60;
     const POMO_RING_CIRC = 2 * Math.PI * 66; // 414.69
@@ -3254,10 +3255,34 @@
       running: false,
       mode: 'focus', // 'focus' | 'break'
       secondsLeft: POMO_FOCUS_SEC,
+      endTime: null, // wall-clock ms timestamp when current phase ends
       blockId: null,
       completedSessions: 0,
       intervalId: null
     };
+
+    function savePomoState() {
+      try {
+        localStorage.setItem(POMO_STORAGE_KEY, JSON.stringify({
+          open: pomo.open,
+          minimized: pomo.minimized,
+          running: pomo.running,
+          mode: pomo.mode,
+          secondsLeft: pomo.secondsLeft,
+          endTime: pomo.endTime,
+          blockId: pomo.blockId,
+          completedSessions: pomo.completedSessions
+        }));
+      } catch (e) {}
+    }
+
+    function sendBrowserNotify(title, body) {
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(title, { body, icon: './icon-192.png' });
+        }
+      } catch (e) {}
+    }
 
     function playChime(isBreakStart = true) {
       try {
@@ -3288,35 +3313,57 @@
         pomo.blockId = blockId;
         pomo.mode = 'focus';
         pomo.secondsLeft = POMO_FOCUS_SEC;
+        pomo.endTime = null;
         pomo.completedSessions = 0;
       }
       pomo.open = true;
       pomo.minimized = false;
       if (autoStart) startPomodoro();
-      updatePomodoroUI();
+      else {
+        savePomoState();
+        updatePomodoroUI();
+      }
+    }
+
+    function tickPomodoro() {
+      if (!pomo.running || !pomo.endTime) return;
+      const remaining = Math.ceil((pomo.endTime - Date.now()) / 1000);
+      if (remaining <= 0) {
+        pomo.secondsLeft = 0;
+        handlePomodoroPhaseEnd();
+      } else {
+        pomo.secondsLeft = remaining;
+        updatePomodoroUI();
+      }
     }
 
     function startPomodoro() {
-      if (pomo.running) return;
+      if (pomo.running && pomo.intervalId) return;
+      if ('Notification' in window && Notification.permission === 'default') {
+        try { Notification.requestPermission(); } catch (e) {}
+      }
       pomo.running = true;
-      pomo.intervalId = setInterval(() => {
-        pomo.secondsLeft--;
-        if (pomo.secondsLeft <= 0) {
-          handlePomodoroPhaseEnd();
-        } else {
-          updatePomodoroUI();
-        }
-      }, 1000);
-      updatePomodoroUI();
+      if (!pomo.endTime) {
+        pomo.endTime = Date.now() + pomo.secondsLeft * 1000;
+      }
+      if (pomo.intervalId) clearInterval(pomo.intervalId);
+      pomo.intervalId = setInterval(tickPomodoro, 500);
+      savePomoState();
+      tickPomodoro();
     }
 
     function pausePomodoro() {
+      if (pomo.running && pomo.endTime) {
+        pomo.secondsLeft = Math.max(0, Math.ceil((pomo.endTime - Date.now()) / 1000));
+      }
       pomo.running = false;
+      pomo.endTime = null;
       if (pomo.intervalId) {
         clearInterval(pomo.intervalId);
         pomo.intervalId = null;
       }
       document.title = BASE_DOC_TITLE;
+      savePomoState();
       updatePomodoroUI();
     }
 
@@ -3328,6 +3375,7 @@
     function resetPomodoro() {
       pausePomodoro();
       pomo.secondsLeft = pomo.mode === 'focus' ? POMO_FOCUS_SEC : POMO_BREAK_SEC;
+      savePomoState();
       updatePomodoroUI();
     }
 
@@ -3335,6 +3383,7 @@
       pausePomodoro();
       pomo.mode = mode;
       pomo.secondsLeft = mode === 'focus' ? POMO_FOCUS_SEC : POMO_BREAK_SEC;
+      savePomoState();
       updatePomodoroUI();
     }
 
@@ -3347,34 +3396,51 @@
         pomo.mode = 'focus';
         pomo.secondsLeft = POMO_FOCUS_SEC;
       }
+      savePomoState();
       updatePomodoroUI();
     }
 
     function handlePomodoroPhaseEnd() {
+      const overshootMs = pomo.endTime ? Math.max(0, Date.now() - pomo.endTime) : 0;
       pausePomodoro();
       if (pomo.mode === 'focus') {
         pomo.completedSessions++;
         playChime(true);
         showToast('🎉 25분 집중 완료! 이제 5분간 푹 쉬어주세요 🍵');
+        sendBrowserNotify('🎉 25분 집중 완료!', '5분간 푹 쉬어주세요 🍵');
         pomo.mode = 'break';
-        pomo.secondsLeft = POMO_BREAK_SEC;
-        startPomodoro(); // Automatically start 5-minute break!
+        const remainingBreakSec = Math.max(0, POMO_BREAK_SEC - Math.floor(overshootMs / 1000));
+        if (remainingBreakSec > 0) {
+          pomo.secondsLeft = remainingBreakSec;
+          pomo.endTime = Date.now() + remainingBreakSec * 1000;
+          startPomodoro(); // Automatically start 5-minute break!
+        } else {
+          // Both focus and break already elapsed while away
+          pomo.mode = 'focus';
+          pomo.secondsLeft = POMO_FOCUS_SEC;
+          savePomoState();
+          updatePomodoroUI();
+        }
       } else {
         playChime(false);
         showToast('☁️ 5분 휴식 끝! 시작 버튼을 눌러 다음 25분 집중을 시작해요!');
+        sendBrowserNotify('☁️ 5분 휴식 끝!', '다시 25분 집중을 시작해볼까요?');
         pomo.mode = 'focus';
         pomo.secondsLeft = POMO_FOCUS_SEC;
+        savePomoState();
         updatePomodoroUI();
       }
     }
 
     function minimizePomodoro() {
       pomo.minimized = true;
+      savePomoState();
       updatePomodoroUI();
     }
 
     function expandPomodoro() {
       pomo.minimized = false;
+      savePomoState();
       updatePomodoroUI();
     }
 
@@ -3382,6 +3448,7 @@
       pausePomodoro();
       pomo.open = false;
       pomo.minimized = false;
+      savePomoState();
       updatePomodoroUI();
     }
 
@@ -3392,8 +3459,40 @@
       setBlockStatus(targetId, 'done');
       pomo.open = false;
       pomo.blockId = null;
+      savePomoState();
       updatePomodoroUI();
     }
+
+    function restorePomoState() {
+      try {
+        const raw = localStorage.getItem(POMO_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.open) return;
+        pomo.open = !!saved.open;
+        pomo.minimized = !!saved.minimized;
+        pomo.mode = saved.mode === 'break' ? 'break' : 'focus';
+        pomo.blockId = saved.blockId || null;
+        pomo.completedSessions = saved.completedSessions || 0;
+        pomo.secondsLeft = saved.secondsLeft ?? (pomo.mode === 'break' ? POMO_BREAK_SEC : POMO_FOCUS_SEC);
+        if (saved.running && saved.endTime) {
+          pomo.endTime = saved.endTime;
+          pomo.running = true;
+          pomo.intervalId = setInterval(tickPomodoro, 500);
+          tickPomodoro();
+        } else {
+          updatePomodoroUI();
+        }
+      } catch (e) {}
+    }
+
+    // Re-sync timer immediately when user returns to tab or unlocks phone
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && pomo.running) tickPomodoro();
+    });
+    window.addEventListener('focus', () => {
+      if (pomo.running) tickPomodoro();
+    });
 
     function updatePomodoroUI() {
       const widget = document.getElementById('pomoWidget');
@@ -3454,8 +3553,9 @@
       }
     }
 
-    // Initial render
+    // Initial render & restore active Pomodoro timer if any
     renderAll();
+    restorePomoState();
   </script>
 
   <!-- Firebase Realtime Cloud Sync (Firestore + Google Sign-In) -->
